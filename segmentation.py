@@ -14,13 +14,17 @@ import threading
 from typing import Any
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from utils import to_pixels
 
 MODEL_ID = "facebook/sam3"
 # Pinned so that a later upload to the model page cannot change results.
 MODEL_REVISION = "3c879f39826c281e95690f02c7821c4de09afae7"
+
+# SAM 3 often outlines only the solid pieces or only the gravy of these dishes, so their outlines are
+# joined. A curry counts as one dish, gravy included.
+GRAVY_LABELS = frozenset({"Egg Curry", "Fish Curry", "Chicken Curry", "Paneer or Chhana Curry"})
 
 _LOGGER = logging.getLogger(__name__)
 _LOAD_LOCK = threading.Lock()
@@ -49,8 +53,8 @@ def _load_model() -> tuple[Any, Any]:
     return processor, model
 
 
-def _predict(image: Image.Image, boxes: list[tuple[int, int, int, int]]) -> np.ndarray:
-    """Return one boolean mask per (x1, y1, x2, y2) box, shaped (boxes, height, width)."""
+def _predict(image: Image.Image, boxes: list[tuple[int, int, int, int]]) -> tuple[np.ndarray, np.ndarray]:
+    """Return SAM 3's final masks (boxes, height, width) and candidates (boxes, 3, height, width)."""
     import torch
 
     try:
@@ -68,10 +72,44 @@ def _predict(image: Image.Image, boxes: list[tuple[int, int, int, int]]) -> np.n
         input_boxes=[[[float(v) for v in box] for box in boxes]],
         return_tensors="pt",
     )
+    sizes = inputs.pop("original_sizes")
+
+    def decode(multimask: bool) -> np.ndarray:
+        outputs = model(image_embeddings=embeddings, **inputs, multimask_output=multimask)
+        return processor.post_process_masks(outputs.pred_masks, sizes)[0].numpy().astype(bool)
+
     with torch.inference_mode():
-        outputs = model(**inputs, multimask_output=False)
-    masks = processor.post_process_masks(outputs.pred_masks, inputs["original_sizes"])[0]
-    return masks[:, 0].numpy().astype(bool)
+        # Reading the image is nearly all of the work, so do it once for both passes.
+        embeddings = model.get_image_embeddings(inputs.pop("pixel_values"))
+        return decode(False)[:, 0], decode(True)
+
+
+def _fill_holes(mask: np.ndarray) -> np.ndarray:
+    """Fill areas fully enclosed by the mask, such as a piece of egg inside its gravy."""
+    # A one-pixel empty border joins all of the outside into one region.
+    # copy(): Pillow does not reliably write to an image that borrows a numpy buffer.
+    canvas = Image.fromarray(np.pad(mask, 1).astype(np.uint8)).copy()
+    ImageDraw.floodfill(canvas, (0, 0), 2)
+    return np.asarray(canvas)[1:-1, 1:-1] != 2
+
+
+def _join_gravy(
+    index: int,
+    masks: np.ndarray,
+    candidates: np.ndarray,
+    box: tuple[int, int, int, int],
+) -> np.ndarray:
+    """Return the mask of one curry with its solid pieces and gravy joined.
+
+    Only pixels inside the dish's own box and outside every other dish are added.
+    """
+    x1, y1, x2, y2 = box
+    area = np.s_[y1:y2, x1:x2]
+    free = ~np.delete(masks, index, axis=0).any(axis=0)[area]
+    joined = (candidates[index].any(axis=0) | masks[index])[area] & free
+    result = masks[index].copy()
+    result[area] |= _fill_holes(joined) & free
+    return result
 
 
 def segment_dishes(image: Image.Image, detections: list[dict[str, Any]]) -> list[np.ndarray | None]:
@@ -80,15 +118,21 @@ def segment_dishes(image: Image.Image, detections: list[dict[str, Any]]) -> list
     A detection whose box is invalid gets None.
     """
     pixel_boxes = [to_pixels(item.get("box_2d"), *image.size) for item in detections]
-    usable = [box for box in pixel_boxes if box is not None]
+    usable = [(item, box) for item, box in zip(detections, pixel_boxes) if box is not None]
     if not usable:
         return [None] * len(detections)
 
     try:
-        masks = iter(_predict(image, usable))
+        masks, candidates = _predict(image, [box for _, box in usable])
+        finished = iter(
+            [
+                _join_gravy(i, masks, candidates, box) if item.get("label") in GRAVY_LABELS else masks[i]
+                for i, (item, box) in enumerate(usable)
+            ]
+        )
     except SegmentationError:
         raise
     except Exception as exc:
         _LOGGER.exception("SAM 3 failed")
         raise SegmentationError("Dish masks could not be created for this photo.") from exc
-    return [None if box is None else next(masks) for box in pixel_boxes]
+    return [None if box is None else next(finished) for box in pixel_boxes]
