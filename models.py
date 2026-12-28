@@ -125,7 +125,7 @@ def _parse_and_validate(raw_text: str, width: int, height: int) -> list[dict[str
 
 
 def _parse_plate_state(raw_text: str) -> str:
-    """Return the plate state ("served", "eaten" or "empty") from the model's JSON."""
+    """Return the plate state, one of PLATE_STATES, from the model's JSON."""
     try:
         payload = json.loads(_strip_json_wrappers(raw_text))
     except json.JSONDecodeError:
@@ -133,6 +133,8 @@ def _parse_plate_state(raw_text: str) -> str:
     state = payload.get("state") if isinstance(payload, dict) else None
     if state not in PLATE_STATES:
         raise DetectionError("Received an unreadable response from the AI service. Please try again.")
+    if state == "served" and payload.get("cut_edges"):
+        return "cropped"
     return state
 
 
@@ -346,7 +348,7 @@ def detect_food(
 
 
 def check_plate(image: Image.Image, client: Any | None = None) -> str:
-    """Return "served", "eaten" or "empty" for a plate photo.
+    """Return one of PLATE_STATES for a plate photo. Only "served" may be scored.
 
     Raises DetectionError when no model can answer, so that an unchecked plate is never scored.
     """

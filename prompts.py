@@ -166,23 +166,50 @@ RESPONSE_SCHEMA: dict = {
 
 
 # Asked before the dishes are named, so that build_prompt() and its measured accuracy stay unchanged.
-PLATE_STATES: tuple[str, ...] = ("served", "eaten", "empty")
+PLATE_STATES: tuple[str, ...] = (
+    "person", "personal", "screen", "blurry", "several", "empty", "cropped", "eaten", "served",
+)
 PLATE_STATE_SCHEMA: dict = {
     "type": "OBJECT",
-    "properties": {"state": {"type": "STRING", "enum": list(PLATE_STATES)}},
-    "required": ["state"],
+    "properties": {
+        "cut_edges": {
+            "type": "ARRAY",
+            "items": {"type": "STRING", "enum": ["left", "right", "top", "bottom"]},
+        },
+        "state": {"type": "STRING", "enum": list(PLATE_STATES)},
+    },
+    # The model names the edges that cut the plate before it settles on a state. Asked only for a state, it answered
+    # "served" for plates with nearly half cut off.
+    "propertyOrdering": ["cut_edges", "state"],
+    "required": ["cut_edges", "state"],
 }
 PLATE_STATE_PROMPT = (
-    "This photograph should show an Indian school Mid-Day Meal plate as it was served, before anyone eats.\n"
-    "Decide the state of the plate:\n"
+    "This photograph should show one Indian school Mid-Day Meal plate as it was served, before anyone eats.\n"
+    "First look at the outline of the plate. cut_edges: the edges of the photo that cut the plate off, so that its rim "
+    "leaves the photo there and does not come back round inside it. Leave it empty when the whole rim is in view, or "
+    "when the rim only touches the edge.\n"
+    "Then go through this list from the top and answer with the first state that fits:\n"
+    "- person: a child or an adult is in the photo, even if only part of the body, the clothes or the back is visible "
+    "and no face can be seen. Only a hand or fingers holding or serving the plate do not count.\n"
+    "- personal: the photo shows personal information. Examples are an identity card or staff badge, an attendance "
+    "register or roll list, a name, a phone number, or a school name or class details on paper or a board. "
+    "Brand names and patterns on plates and packets are not personal.\n"
+    "- screen: the food is not real food in front of the camera, but a picture of food on a phone, a computer screen, "
+    "or a printed page or poster. Signs are a straight frame, black bars or a page margin around the picture, with "
+    "another table or floor outside it.\n"
+    "- blurry: the plate is so blurred or out of focus that the dishes have no clear edges.\n"
+    "- several: more than one meal plate is in the photo. Small bowls, cups and a side dish that belong to one "
+    "plate are not extra plates.\n"
+    "- empty: there is no food on the plate, or no plate. Stains, printed patterns, leaf veins and spoons are not food.\n"
+    "- cropped: a large part of the plate, about a quarter or more, is outside the photo, so dishes may be missing. "
+    "A rim that only touches or slightly crosses the edge of the photo is not cropped.\n"
+    "- eaten: someone has already eaten from the plate. Only leftovers remain, such as scattered rice grains, "
+    "hand-mixed scraps, bitten pieces, or gravy smeared over areas where food used to be.\n"
     "- served: the food is in full portions, as put on the plate. Serving can be untidy: dal or gravy poured over "
     "rice, dishes touching or overlapping, broken papad, drips on the rim, mushy rice and small portions are all "
     "still served.\n"
-    "- eaten: someone has already eaten from the plate. Only leftovers remain, such as scattered rice grains, "
-    "hand-mixed scraps, bitten pieces, or gravy smeared over areas where food used to be.\n"
-    "- empty: there is no food on the plate, or no plate. Stains, printed patterns, leaf veins and spoons are not food.\n"
-    "If you are unsure between served and eaten, answer served.\n"
-    'Return JSON: {"state": "served"}, {"state": "eaten"} or {"state": "empty"}.\n'
+    "If you are unsure between served and eaten, or between served and cropped, answer served.\n"
+    'Return JSON, for example {"cut_edges": [], "state": "served"}.\n'
 )
 
 
