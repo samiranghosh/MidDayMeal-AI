@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import streamlit as st
 
-from models import DetectionError, detect_food
+from models import DetectionError, check_plate, detect_food
 from prompts import BENGALI
 from schools import OTHER_SCHOOL_OPTION, SCHOOL_PLACEHOLDER, SCHOOLS
 from scoring import DISH_TARGET, GROUPS, PRESENCE_POINTS, VARIETY_POINTS, build_review_rows, compute_plate_score
@@ -387,6 +387,19 @@ def _render_score_section(detections: list[dict]) -> None:
     )
 
 
+# Plate states that are not scored, with the message shown instead of a score.
+NOT_EVALUATED = {
+    "eaten": (
+        "Not evaluated: this plate looks partly eaten. Only freshly served plates are evaluated. "
+        "Please upload a photo taken after serving and before eating."
+    ),
+    "empty": (
+        "Not evaluated: no food was found on the plate. Only freshly served plates are evaluated. "
+        "Please upload a clear photo of a plate with food on it."
+    ),
+}
+
+
 @st.cache_resource
 def _mask_worker() -> ThreadPoolExecutor:
     """One shared worker, so that several users cannot run SAM 3 at once and exhaust memory."""
@@ -482,6 +495,7 @@ def main() -> None:
         st.session_state.pop("uploaded_at", None)
         st.session_state.pop("detections", None)
         st.session_state.pop("error_message", None)
+        st.session_state.pop("not_evaluated", None)
         _clear_masks()
         st.button("Analyze Food Plate", type="primary", disabled=True, width="stretch")
         return
@@ -495,6 +509,7 @@ def main() -> None:
         st.session_state["uploaded_at"] = _current_ist_timestamp()
         st.session_state.pop("detections", None)
         st.session_state.pop("error_message", None)
+        st.session_state.pop("not_evaluated", None)
         _clear_masks()
 
     uploaded_at = st.session_state.get("uploaded_at") or _current_ist_timestamp()
@@ -519,11 +534,17 @@ def main() -> None:
 
     if analyze_clicked and can_analyze:
         st.session_state.pop("error_message", None)
+        st.session_state.pop("not_evaluated", None)
         _clear_masks()
         with st.spinner("Identifying food items..."):
             try:
-                st.session_state["detections"] = detect_food(processed_image)
-                st.session_state["analysis_id"] = st.session_state.get("analysis_id", 0) + 1
+                plate_state = check_plate(processed_image)
+                if plate_state in NOT_EVALUATED:
+                    st.session_state.pop("detections", None)
+                    st.session_state["not_evaluated"] = NOT_EVALUATED[plate_state]
+                else:
+                    st.session_state["detections"] = detect_food(processed_image)
+                    st.session_state["analysis_id"] = st.session_state.get("analysis_id", 0) + 1
             except DetectionError as exc:
                 st.session_state.pop("detections", None)
                 st.session_state["error_message"] = str(exc)
@@ -531,6 +552,11 @@ def main() -> None:
     if "error_message" in st.session_state:
         st.error(st.session_state["error_message"])
         st.image(processed_image, caption="Uploaded photo (ready to retry)", width="stretch")
+        return
+
+    if "not_evaluated" in st.session_state:
+        st.warning(st.session_state["not_evaluated"])
+        st.image(processed_image, caption="Uploaded photo (not evaluated)", width="stretch")
         return
 
     if "detections" not in st.session_state:

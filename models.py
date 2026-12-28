@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import re
+from collections.abc import Callable
 from typing import Any
 
 import requests
@@ -17,7 +18,7 @@ from google.genai import errors as genai_errors
 from google.genai import types
 from PIL import Image
 
-from prompts import RESPONSE_SCHEMA, build_prompt
+from prompts import PLATE_STATE_PROMPT, PLATE_STATE_SCHEMA, PLATE_STATES, RESPONSE_SCHEMA, build_prompt
 from utils import to_pixels
 
 logger = logging.getLogger(__name__)
@@ -123,6 +124,18 @@ def _parse_and_validate(raw_text: str, width: int, height: int) -> list[dict[str
     return validated
 
 
+def _parse_plate_state(raw_text: str) -> str:
+    """Return the plate state ("served", "eaten" or "empty") from the model's JSON."""
+    try:
+        payload = json.loads(_strip_json_wrappers(raw_text))
+    except json.JSONDecodeError:
+        payload = None
+    state = payload.get("state") if isinstance(payload, dict) else None
+    if state not in PLATE_STATES:
+        raise DetectionError("Received an unreadable response from the AI service. Please try again.")
+    return state
+
+
 def _classify_api_error(exc: Exception, provider: str = "Gemini") -> DetectionError:
     """Map SDK/network exceptions to clear user-facing messages without leaking secrets."""
     status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
@@ -167,21 +180,22 @@ def _encode_jpeg_bytes(image: Image.Image) -> bytes:
     return buf.getvalue()
 
 
-def _detect_with_gemini(
+def _ask_gemini(
     jpeg_bytes: bytes,
-    width: int,
-    height: int,
     client: Any,
-) -> list[dict[str, Any]]:
+    task: str,
+    prompt_text: str,
+    schema: dict,
+    parse: Callable[[str], Any],
+) -> Any:
     """Try the ordered Gemini model chain until one succeeds or all fail."""
     image_part = types.Part.from_bytes(data=jpeg_bytes, mime_type="image/jpeg")
-    prompt_text = build_prompt()
     last_error: DetectionError | None = None
 
     for model_name, thinking_level in GEMINI_MODELS:
         config = types.GenerateContentConfig(
             response_mime_type="application/json",
-            response_schema=RESPONSE_SCHEMA,
+            response_schema=schema,
             thinking_config=types.ThinkingConfig(thinking_level=thinking_level),
         )
         try:
@@ -191,9 +205,9 @@ def _detect_with_gemini(
                 config=config,
             )
             raw_text = _extract_response_text(response)
-            results = _parse_and_validate(raw_text, width, height)
-            print(f"[models] Food detection succeeded with Gemini model: {model_name}")
-            logger.info("Food detection succeeded with Gemini model %s", model_name)
+            results = parse(raw_text)
+            print(f"[models] {task} succeeded with Gemini model: {model_name}")
+            logger.info("%s succeeded with Gemini model %s", task, model_name)
             return results
         except DetectionError as exc:
             logger.warning("Gemini model %s returned invalid output: %s", model_name, exc)
@@ -229,21 +243,16 @@ def _get_secret(name: str, default: str = "") -> str:
     return default
 
 
-def _detect_with_groq(
+def _ask_groq(
     jpeg_bytes: bytes,
-    width: int,
-    height: int,
     api_key: str,
-) -> list[dict[str, Any]]:
-    """Fallback food detection using Groq's OpenAI-compatible vision endpoint."""
+    task: str,
+    prompt_text: str,
+    parse: Callable[[str], Any],
+) -> Any:
+    """Fallback using Groq's OpenAI-compatible vision endpoint."""
     groq_model = _get_secret("GROQ_MODEL", DEFAULT_GROQ_MODEL) or DEFAULT_GROQ_MODEL
     b64_image = base64.b64encode(jpeg_bytes).decode("ascii")
-    prompt_text = (
-        f"{build_prompt()}\n"
-        'Return ONLY a JSON object with a single key "items": '
-        '{"items": [{"label": "<exact allowed label>", "box_2d": [ymin, xmin, ymax, xmax], "visual_note": "<short cue>"}]}. '
-        'If there is no edible food, return {"items": []}.'
-    )
 
     try:
         resp = requests.post(
@@ -295,9 +304,9 @@ def _detect_with_groq(
             "Received an unexpected response format from Groq. Please try again."
         ) from exc
 
-    results = _parse_and_validate(str(content), width, height)
-    print(f"[models] Food detection succeeded with Groq model: {groq_model}")
-    logger.info("Food detection succeeded with Groq fallback model %s", groq_model)
+    results = parse(str(content))
+    print(f"[models] {task} succeeded with Groq model: {groq_model}")
+    logger.info("%s succeeded with Groq fallback model %s", task, groq_model)
     return results
 
 
@@ -318,11 +327,54 @@ def detect_food(
     Raises:
         DetectionError: When neither Gemini nor Groq can complete detection.
     """
+    prompt_text = build_prompt()
+    groq_prompt = (
+        f"{prompt_text}\n"
+        'Return ONLY a JSON object with a single key "items": '
+        '{"items": [{"label": "<exact allowed label>", "box_2d": [ymin, xmin, ymax, xmax], "visual_note": "<short cue>"}]}. '
+        'If there is no edible food, return {"items": []}.'
+    )
+    return _ask_models(
+        image,
+        client,
+        "Food detection",
+        prompt_text,
+        groq_prompt,
+        RESPONSE_SCHEMA,
+        lambda raw_text: _parse_and_validate(raw_text, *image.size),
+    )
+
+
+def check_plate(image: Image.Image, client: Any | None = None) -> str:
+    """Return "served", "eaten" or "empty" for a plate photo.
+
+    Raises DetectionError when no model can answer, so that an unchecked plate is never scored.
+    """
+    return _ask_models(
+        image,
+        client,
+        "Plate check",
+        PLATE_STATE_PROMPT,
+        PLATE_STATE_PROMPT,
+        PLATE_STATE_SCHEMA,
+        _parse_plate_state,
+    )
+
+
+def _ask_models(
+    image: Image.Image,
+    client: Any | None,
+    task: str,
+    prompt_text: str,
+    groq_prompt: str,
+    schema: dict,
+    parse: Callable[[str], Any],
+) -> Any:
+    """Ask the Gemini models first, then Groq if configured, and return the parsed answer."""
     jpeg_bytes = _encode_jpeg_bytes(image)
-    width, height = image.size
 
     if client is not None:
-        return _detect_with_gemini(jpeg_bytes, width, height, client)
+        return _ask_gemini(jpeg_bytes, client, task, prompt_text, schema, parse)
 
     load_dotenv()
     gemini_key = _get_secret("GEMINI_API_KEY")
@@ -343,7 +395,7 @@ def detect_food(
             ),
         )
         try:
-            return _detect_with_gemini(jpeg_bytes, width, height, gemini_client)
+            return _ask_gemini(jpeg_bytes, gemini_client, task, prompt_text, schema, parse)
         except DetectionError as exc:
             gemini_error = exc
             if not groq_key:
@@ -351,7 +403,7 @@ def detect_food(
 
     if groq_key:
         try:
-            return _detect_with_groq(jpeg_bytes, width, height, groq_key)
+            return _ask_groq(jpeg_bytes, groq_key, task, groq_prompt, parse)
         except DetectionError as groq_exc:
             if gemini_error is not None:
                 raise DetectionError(f"{gemini_error} (Groq fallback also failed: {groq_exc})") from groq_exc
