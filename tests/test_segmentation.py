@@ -138,6 +138,7 @@ def test_draw_masks_tints_only_masked_dishes_and_keeps_the_original() -> None:
 
 def _app(monkeypatch: pytest.MonkeyPatch, available: bool, job: Future | None = None) -> AppTest:
     monkeypatch.setattr(segmentation, "is_available", lambda: available)
+    monkeypatch.setattr("models.check_plate", lambda image: "served")
     monkeypatch.setattr("models.detect_food", lambda image: DETECTIONS)
     app = AppTest.from_file(str(Path(__file__).parent.parent / "app.py"), default_timeout=30).run()
     app.selectbox[0].select_index(1).run()

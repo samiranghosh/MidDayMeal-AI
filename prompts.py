@@ -165,6 +165,27 @@ RESPONSE_SCHEMA: dict = {
 }
 
 
+# Asked before the dishes are named, so that build_prompt() and its measured accuracy stay unchanged.
+PLATE_STATES: tuple[str, ...] = ("served", "eaten", "empty")
+PLATE_STATE_SCHEMA: dict = {
+    "type": "OBJECT",
+    "properties": {"state": {"type": "STRING", "enum": list(PLATE_STATES)}},
+    "required": ["state"],
+}
+PLATE_STATE_PROMPT = (
+    "This photograph should show an Indian school Mid-Day Meal plate as it was served, before anyone eats.\n"
+    "Decide the state of the plate:\n"
+    "- served: the food is in full portions, as put on the plate. Serving can be untidy: dal or gravy poured over "
+    "rice, dishes touching or overlapping, broken papad, drips on the rim, mushy rice and small portions are all "
+    "still served.\n"
+    "- eaten: someone has already eaten from the plate. Only leftovers remain, such as scattered rice grains, "
+    "hand-mixed scraps, bitten pieces, or gravy smeared over areas where food used to be.\n"
+    "- empty: there is no food on the plate, or no plate. Stains, printed patterns, leaf veins and spoons are not food.\n"
+    "If you are unsure between served and eaten, answer served.\n"
+    'Return JSON: {"state": "served"}, {"state": "eaten"} or {"state": "empty"}.\n'
+)
+
+
 def build_prompt() -> str:
     """Build the food-identification prompt dynamically from MENU."""
     menu_lines = "\n".join(
