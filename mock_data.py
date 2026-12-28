@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-# Mock sample detections aligned with the 18-item Kolkata menu taxonomy.
+# Mock sample detections aligned with the 21-item Kolkata menu taxonomy.
 MOCK_DETECTIONS: list[dict[str, object]] = [
     {
         "label": "Pulao",
