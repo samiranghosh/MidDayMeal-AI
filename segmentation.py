@@ -74,14 +74,28 @@ def _predict(image: Image.Image, boxes: list[tuple[int, int, int, int]]) -> tupl
     )
     sizes = inputs.pop("original_sizes")
 
-    def decode(multimask: bool) -> np.ndarray:
-        outputs = model(image_embeddings=embeddings, **inputs, multimask_output=multimask)
-        return processor.post_process_masks(outputs.pred_masks, sizes)[0].numpy().astype(bool)
+    def run(device: str) -> tuple[np.ndarray, np.ndarray]:
+        model.to(device)
+        on_device = {name: value.to(device) for name, value in inputs.items()}
 
-    with torch.inference_mode():
-        # Reading the image is nearly all of the work, so do it once for both passes.
-        embeddings = model.get_image_embeddings(inputs.pop("pixel_values"))
-        return decode(False)[:, 0], decode(True)
+        def decode(multimask: bool) -> np.ndarray:
+            outputs = model(image_embeddings=embeddings, **on_device, multimask_output=multimask)
+            return processor.post_process_masks(outputs.pred_masks.cpu(), sizes)[0].numpy().astype(bool)
+
+        with torch.inference_mode():
+            # Reading the image is nearly all of the work, so do it once for both passes.
+            embeddings = model.get_image_embeddings(on_device.pop("pixel_values"))
+            return decode(False)[:, 0], decode(True)
+
+    if torch.cuda.is_available():
+        try:
+            return run("cuda")
+        except torch.cuda.OutOfMemoryError:
+            _LOGGER.warning("SAM 3 does not fit in the free GPU memory; using the processor instead")
+        # Outside the except block, so that the failed attempt's tensors can be freed.
+        model.to("cpu")
+        torch.cuda.empty_cache()
+    return run("cpu")
 
 
 def _fill_holes(mask: np.ndarray) -> np.ndarray:

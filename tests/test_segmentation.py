@@ -5,6 +5,7 @@ from __future__ import annotations
 from concurrent.futures import Future
 from pathlib import Path
 import time
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -77,6 +78,53 @@ def test_missing_access_gives_a_clear_message(monkeypatch: pytest.MonkeyPatch) -
     with pytest.raises(segmentation.SegmentationError, match="HF_TOKEN") as info:
         segmentation.segment_dishes(IMAGE, DETECTIONS)
     assert "hf_secret_value" not in str(info.value)
+
+
+@pytest.mark.parametrize(
+    ("has_gpu", "gpu_is_full", "expected"),
+    [(False, False, ["cpu"]), (True, False, ["cuda"]), (True, True, ["cuda", "cpu"])],
+)
+def test_uses_the_gpu_when_there_is_one_and_the_processor_otherwise(
+    monkeypatch: pytest.MonkeyPatch, has_gpu: bool, gpu_is_full: bool, expected: list[str]
+) -> None:
+    torch = pytest.importorskip("torch")
+    tried: list[str] = []
+
+    class Tensor:
+        def to(self, device: str) -> Tensor:
+            return self
+
+        def cpu(self) -> Tensor:
+            return self
+
+    class Model:
+        device = "cpu"
+
+        def to(self, device: str) -> None:
+            self.device = device
+
+        def get_image_embeddings(self, pixels: Tensor) -> Tensor:
+            tried.append(self.device)
+            if self.device == "cuda" and gpu_is_full:
+                raise torch.cuda.OutOfMemoryError("full")
+            return pixels
+
+        def __call__(self, multimask_output: bool, **_: object) -> SimpleNamespace:
+            return SimpleNamespace(pred_masks=Tensor())
+
+    class Processor:
+        def __call__(self, **_: object) -> dict[str, Tensor]:
+            return {name: Tensor() for name in ("pixel_values", "input_boxes", "original_sizes")}
+
+        def post_process_masks(self, masks: Tensor, sizes: Tensor) -> list:
+            return [torch.ones(2, 3, 100, 200)]
+
+    monkeypatch.setattr(segmentation, "_load_model", lambda: (Processor(), Model()))
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: has_gpu)
+    monkeypatch.setattr(torch.cuda, "empty_cache", lambda: None)
+    rice, dal, papad = segmentation.segment_dishes(IMAGE, DETECTIONS)
+    assert tried == expected
+    assert rice.all() and dal is None and papad.all()
 
 
 def test_draw_masks_tints_only_masked_dishes_and_keeps_the_original() -> None:
