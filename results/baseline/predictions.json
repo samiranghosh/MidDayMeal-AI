@@ -1,0 +1,2032 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "prompt_sha256": "e510a28e70659710b25ce68e1ce3924189ca13dd171981ea8b5c7567ad6661fe",
+ "started": "2026-12-28T16:56:00+00:00",
+ "plates": {
+  "B01": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Mixed veg (03) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      363,
+      197,
+      821,
+      555
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      155,
+      346,
+      328,
+      549
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      239,
+      534,
+      501,
+      794
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      495,
+      531,
+      816,
+      822
+     ]
+    }
+   ]
+  },
+  "B02": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Mixed veg (03) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      381,
+      181,
+      855,
+      568
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      172,
+      289,
+      399,
+      531
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      179,
+      545,
+      403,
+      756
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      384,
+      564,
+      743,
+      906
+     ]
+    }
+   ]
+  },
+  "B03": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Mixed veg (03) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      267,
+      237,
+      781,
+      571
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      165,
+      431,
+      483,
+      678
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      415,
+      529,
+      796,
+      755
+     ]
+    }
+   ]
+  },
+  "B04": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Mixed veg (03) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      299,
+      138,
+      769,
+      639
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      374,
+      211,
+      677,
+      562
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      252,
+      501,
+      527,
+      837
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      504,
+      580,
+      737,
+      885
+     ]
+    }
+   ]
+  },
+  "B05": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Mixed veg (03) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Papad",
+     "box_2d": [
+      58,
+      240,
+      319,
+      591
+     ]
+    },
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      267,
+      137,
+      725,
+      574
+     ]
+    },
+    {
+     "label": "Potato Curry",
+     "box_2d": [
+      188,
+      537,
+      497,
+      822
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      414,
+      381,
+      802,
+      818
+     ]
+    }
+   ]
+  },
+  "B06": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Mixed veg (03) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      128,
+      227,
+      563,
+      550
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      152,
+      530,
+      521,
+      792
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      521,
+      230,
+      893,
+      532
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      477,
+      517,
+      843,
+      794
+     ]
+    }
+   ]
+  },
+  "B07": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Egg (04) + Payesh (08)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      158,
+      176,
+      551,
+      557
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      202,
+      539,
+      477,
+      798
+     ]
+    },
+    {
+     "label": "Egg Curry",
+     "box_2d": [
+      516,
+      190,
+      873,
+      525
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      495,
+      547,
+      815,
+      816
+     ]
+    }
+   ]
+  },
+  "B08": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Egg (04) + Payesh (08)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      174,
+      274,
+      444,
+      489
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      183,
+      521,
+      446,
+      731
+     ]
+    },
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      447,
+      363,
+      896,
+      768
+     ]
+    },
+    {
+     "label": "Egg Curry",
+     "box_2d": [
+      483,
+      222,
+      818,
+      422
+     ]
+    }
+   ]
+  },
+  "B09": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Egg (04) + Payesh (08)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      194,
+      259,
+      563,
+      526
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      507,
+      248,
+      836,
+      549
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      178,
+      480,
+      535,
+      744
+     ]
+    },
+    {
+     "label": "Egg Curry",
+     "box_2d": [
+      554,
+      526,
+      815,
+      737
+     ]
+    }
+   ]
+  },
+  "B10": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Egg (04) + Payesh (08)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      155,
+      200,
+      787,
+      596
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      261,
+      242,
+      812,
+      602
+     ]
+    },
+    {
+     "label": "Egg Curry",
+     "box_2d": [
+      153,
+      492,
+      584,
+      769
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      484,
+      504,
+      842,
+      762
+     ]
+    }
+   ]
+  },
+  "B11": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Egg (04) + Payesh (08)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      189,
+      242,
+      388,
+      462
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      147,
+      495,
+      318,
+      698
+     ]
+    },
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      437,
+      240,
+      894,
+      677
+     ]
+    },
+    {
+     "label": "Egg Curry",
+     "box_2d": [
+      370,
+      527,
+      766,
+      826
+     ]
+    }
+   ]
+  },
+  "B12": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Egg (04) + Payesh (08)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      287,
+      169,
+      810,
+      563
+     ]
+    },
+    {
+     "label": "Egg Curry",
+     "box_2d": [
+      178,
+      292,
+      497,
+      561
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      193,
+      610,
+      474,
+      843
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      540,
+      611,
+      856,
+      856
+     ]
+    }
+   ]
+  },
+  "B13": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Aloo-soyabean (C1) + Mishti (10)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      142,
+      209,
+      608,
+      522
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      114,
+      473,
+      507,
+      783
+     ]
+    },
+    {
+     "label": "Soyabean Curry",
+     "box_2d": [
+      441,
+      314,
+      892,
+      794
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      534,
+      197,
+      761,
+      355
+     ]
+    }
+   ]
+  },
+  "B14": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Aloo-soyabean (C1) + Mishti (10)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      161,
+      252,
+      472,
+      516
+     ]
+    },
+    {
+     "label": "Soyabean Curry",
+     "box_2d": [
+      255,
+      527,
+      515,
+      737
+     ]
+    },
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      453,
+      254,
+      826,
+      522
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      602,
+      572,
+      764,
+      690
+     ]
+    }
+   ]
+  },
+  "B15": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Aloo-soyabean (C1) + Mishti (10)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      268,
+      193,
+      801,
+      632
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      344,
+      216,
+      833,
+      620
+     ]
+    },
+    {
+     "label": "Soyabean Curry",
+     "box_2d": [
+      173,
+      477,
+      461,
+      746
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      500,
+      655,
+      651,
+      770
+     ]
+    }
+   ]
+  },
+  "B16": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Aloo-soyabean (C1) + Mishti (10)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      339,
+      213,
+      881,
+      593
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      131,
+      370,
+      378,
+      561
+     ]
+    },
+    {
+     "label": "Soyabean Curry",
+     "box_2d": [
+      261,
+      558,
+      507,
+      753
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      531,
+      601,
+      725,
+      743
+     ]
+    }
+   ]
+  },
+  "B17": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Aloo-soyabean (C1) + Mishti (10)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      447,
+      196,
+      893,
+      545
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      138,
+      238,
+      458,
+      497
+     ]
+    },
+    {
+     "label": "Soyabean Curry",
+     "box_2d": [
+      151,
+      513,
+      487,
+      775
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      579,
+      592,
+      818,
+      772
+     ]
+    }
+   ]
+  },
+  "B18": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Aloo-soyabean (C1) + Mishti (10)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      331,
+      216,
+      897,
+      624
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      379,
+      305,
+      787,
+      623
+     ]
+    },
+    {
+     "label": "Soyabean Curry",
+     "box_2d": [
+      126,
+      257,
+      480,
+      758
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      570,
+      639,
+      737,
+      766
+     ]
+    }
+   ]
+  },
+  "B19": {
+   "dishes_on_plate": "Rice (01) + Fish (07) + Mixed veg (03) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      403,
+      163,
+      915,
+      601
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      189,
+      185,
+      446,
+      489
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      107,
+      458,
+      366,
+      715
+     ]
+    },
+    {
+     "label": "Fish Curry",
+     "box_2d": [
+      310,
+      555,
+      770,
+      831
+     ]
+    }
+   ]
+  },
+  "B20": {
+   "dishes_on_plate": "Rice (01) + Fish (07) + Mixed veg (03) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      321,
+      169,
+      839,
+      552
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      140,
+      292,
+      388,
+      584
+     ]
+    },
+    {
+     "label": "Fish Curry",
+     "box_2d": [
+      223,
+      592,
+      497,
+      775
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      294,
+      404,
+      649,
+      700
+     ]
+    }
+   ]
+  },
+  "B21": {
+   "dishes_on_plate": "Rice (01) + Fish (07) + Mixed veg (03) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Papad",
+     "box_2d": [
+      136,
+      242,
+      411,
+      501
+     ]
+    },
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      381,
+      232,
+      839,
+      567
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      216,
+      516,
+      484,
+      731
+     ]
+    },
+    {
+     "label": "Fish Curry",
+     "box_2d": [
+      489,
+      487,
+      714,
+      634
+     ]
+    }
+   ]
+  },
+  "B22": {
+   "dishes_on_plate": "Rice (01) + Fish (07) + Mixed veg (03) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Papad",
+     "box_2d": [
+      147,
+      237,
+      458,
+      507
+     ]
+    },
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      370,
+      194,
+      859,
+      554
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      91,
+      477,
+      439,
+      732
+     ]
+    },
+    {
+     "label": "Fish Curry",
+     "box_2d": [
+      311,
+      453,
+      887,
+      805
+     ]
+    }
+   ]
+  },
+  "B23": {
+   "dishes_on_plate": "Rice (01) + Fish (07) + Mixed veg (03) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      197,
+      172,
+      685,
+      495
+     ]
+    },
+    {
+     "label": "Fish Curry",
+     "box_2d": [
+      108,
+      426,
+      501,
+      778
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      474,
+      541,
+      816,
+      773
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      596,
+      298,
+      920,
+      572
+     ]
+    }
+   ]
+  },
+  "B24": {
+   "dishes_on_plate": "Rice (01) + Fish (07) + Mixed veg (03) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Fish Curry",
+     "box_2d": [
+      246,
+      252,
+      489,
+      440
+     ]
+    },
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      433,
+      260,
+      898,
+      607
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      155,
+      501,
+      471,
+      755
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      458,
+      584,
+      775,
+      831
+     ]
+    }
+   ]
+  },
+  "B25": {
+   "dishes_on_plate": "Rice (01) + Chicken (06) + Ghugni (05) + Mishti (10)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      445,
+      211,
+      924,
+      617
+     ]
+    },
+    {
+     "label": "Chicken Curry",
+     "box_2d": [
+      151,
+      237,
+      449,
+      483
+     ]
+    },
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      136,
+      492,
+      519,
+      786
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      573,
+      650,
+      729,
+      769
+     ]
+    }
+   ]
+  },
+  "B26": {
+   "dishes_on_plate": "Rice (01) + Chicken (06) + Ghugni (05) + Mishti (10)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      233,
+      188,
+      894,
+      596
+     ]
+    },
+    {
+     "label": "Chicken Curry",
+     "box_2d": [
+      323,
+      229,
+      821,
+      606
+     ]
+    },
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      131,
+      501,
+      473,
+      766
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      561,
+      651,
+      759,
+      778
+     ]
+    }
+   ]
+  },
+  "B27": {
+   "dishes_on_plate": "Rice (01) + Chicken (06) + Ghugni (05) + Mishti (10)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      209,
+      355,
+      378,
+      526
+     ]
+    },
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      434,
+      233,
+      814,
+      560
+     ]
+    },
+    {
+     "label": "Chicken Curry",
+     "box_2d": [
+      311,
+      570,
+      501,
+      747
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      597,
+      571,
+      735,
+      680
+     ]
+    }
+   ]
+  },
+  "B28": {
+   "dishes_on_plate": "Rice (01) + Chicken (06) + Ghugni (05) + Mishti (10)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      243,
+      193,
+      663,
+      495
+     ]
+    },
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      483,
+      492,
+      850,
+      770
+     ]
+    },
+    {
+     "label": "Chicken Curry",
+     "box_2d": [
+      110,
+      394,
+      517,
+      746
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      672,
+      313,
+      867,
+      473
+     ]
+    }
+   ]
+  },
+  "B29": {
+   "dishes_on_plate": "Rice (01) + Chicken (06) + Ghugni (05) + Mishti (10)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      426,
+      209,
+      876,
+      597
+     ]
+    },
+    {
+     "label": "Chicken Curry",
+     "box_2d": [
+      140,
+      230,
+      483,
+      563
+     ]
+    },
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      155,
+      513,
+      542,
+      781
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      588,
+      621,
+      759,
+      750
+     ]
+    }
+   ]
+  },
+  "B30": {
+   "dishes_on_plate": "Rice (01) + Chicken (06) + Ghugni (05) + Mishti (10)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Chicken Curry",
+     "box_2d": [
+      142,
+      266,
+      418,
+      487
+     ]
+    },
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      168,
+      525,
+      446,
+      739
+     ]
+    },
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      445,
+      213,
+      902,
+      594
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      496,
+      636,
+      729,
+      791
+     ]
+    }
+   ]
+  },
+  "B31": {
+   "dishes_on_plate": "Khichuri (12) + Mixed veg (03) + Egg (04) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Papad",
+     "box_2d": [
+      183,
+      114,
+      551,
+      405
+     ]
+    },
+    {
+     "label": "Khichdi",
+     "box_2d": [
+      390,
+      242,
+      909,
+      661
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      386,
+      545,
+      766,
+      777
+     ]
+    },
+    {
+     "label": "Egg Curry",
+     "box_2d": [
+      126,
+      420,
+      399,
+      686
+     ]
+    }
+   ]
+  },
+  "B32": {
+   "dishes_on_plate": "Khichuri (12) + Mixed veg (03) + Egg (04) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Khichdi",
+     "box_2d": [
+      392,
+      211,
+      821,
+      522
+     ]
+    },
+    {
+     "label": "Egg Curry",
+     "box_2d": [
+      226,
+      529,
+      561,
+      761
+     ]
+    },
+    {
+     "label": "Mashed Potato",
+     "box_2d": [
+      121,
+      339,
+      386,
+      550
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      536,
+      514,
+      877,
+      771
+     ]
+    }
+   ]
+  },
+  "B33": {
+   "dishes_on_plate": "Khichuri (12) + Mixed veg (03) + Egg (04) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Khichdi",
+     "box_2d": [
+      158,
+      242,
+      848,
+      619
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      247,
+      270,
+      608,
+      536
+     ]
+    },
+    {
+     "label": "Egg Curry",
+     "box_2d": [
+      190,
+      533,
+      551,
+      754
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      468,
+      527,
+      791,
+      745
+     ]
+    }
+   ]
+  },
+  "B34": {
+   "dishes_on_plate": "Khichuri (12) + Mixed veg (03) + Egg (04) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Khichdi",
+     "box_2d": [
+      338,
+      181,
+      807,
+      570
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      163,
+      241,
+      401,
+      523
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      151,
+      508,
+      458,
+      773
+     ]
+    },
+    {
+     "label": "Egg Curry",
+     "box_2d": [
+      441,
+      471,
+      831,
+      797
+     ]
+    }
+   ]
+  },
+  "B35": {
+   "dishes_on_plate": "Khichuri (12) + Mixed veg (03) + Egg (04) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Egg Curry",
+     "box_2d": [
+      172,
+      229,
+      461,
+      468
+     ]
+    },
+    {
+     "label": "Khichdi",
+     "box_2d": [
+      426,
+      236,
+      885,
+      579
+     ]
+    },
+    {
+     "label": "Potato Curry",
+     "box_2d": [
+      142,
+      494,
+      432,
+      729
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      450,
+      579,
+      819,
+      864
+     ]
+    }
+   ]
+  },
+  "B36": {
+   "dishes_on_plate": "Khichuri (12) + Mixed veg (03) + Egg (04) + Papad (09)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Khichdi",
+     "box_2d": [
+      399,
+      198,
+      893,
+      606
+     ]
+    },
+    {
+     "label": "Papad",
+     "box_2d": [
+      257,
+      184,
+      555,
+      455
+     ]
+    },
+    {
+     "label": "Egg Curry",
+     "box_2d": [
+      113,
+      299,
+      442,
+      664
+     ]
+    },
+    {
+     "label": "Mixed Seasonal Vegetable Curry",
+     "box_2d": [
+      239,
+      555,
+      568,
+      804
+     ]
+    }
+   ]
+  },
+  "B37": {
+   "dishes_on_plate": "Polao (13) + Paneer (11) + Ghugni (05) + Payesh (08)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Pulao",
+     "box_2d": [
+      408,
+      209,
+      919,
+      597
+     ]
+    },
+    {
+     "label": "Paneer or Chhana Curry",
+     "box_2d": [
+      147,
+      196,
+      616,
+      521
+     ]
+    },
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      121,
+      508,
+      461,
+      775
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      486,
+      576,
+      822,
+      804
+     ]
+    }
+   ]
+  },
+  "B38": {
+   "dishes_on_plate": "Polao (13) + Paneer (11) + Ghugni (05) + Payesh (08)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Pulao",
+     "box_2d": [
+      376,
+      206,
+      863,
+      537
+     ]
+    },
+    {
+     "label": "Sweety or Payesh",
+     "box_2d": [
+      140,
+      319,
+      393,
+      517
+     ]
+    },
+    {
+     "label": "Paneer or Chhana Curry",
+     "box_2d": [
+      164,
+      511,
+      545,
+      770
+     ]
+    },
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      530,
+      520,
+      853,
+      760
+     ]
+    }
+   ]
+  },
+  "B39": {
+   "dishes_on_plate": "Polao (13) + Paneer (11) + Ghugni (05) + Payesh (08)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Pulao",
+     "box_2d": [
+      331,
+      211,
+      722,
+      547
+     ]
+    },
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      173,
+      276,
+      431,
+      593
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      227,
+      554,
+      522,
+      773
+     ]
+    },
+    {
+     "label": "Potato Curry",
+     "box_2d": [
+      446,
+      339,
+      820,
+      761
+     ]
+    }
+   ]
+  },
+  "B40": {
+   "dishes_on_plate": "Polao (13) + Paneer (11) + Ghugni (05) + Payesh (08)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Pulao",
+     "box_2d": [
+      230,
+      192,
+      848,
+      561
+     ]
+    },
+    {
+     "label": "Paneer or Chhana Curry",
+     "box_2d": [
+      370,
+      255,
+      714,
+      507
+     ]
+    },
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      136,
+      451,
+      527,
+      761
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      516,
+      545,
+      790,
+      749
+     ]
+    }
+   ]
+  },
+  "B41": {
+   "dishes_on_plate": "Polao (13) + Paneer (11) + Ghugni (05) + Payesh (08)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Pulao",
+     "box_2d": [
+      305,
+      204,
+      825,
+      558
+     ]
+    },
+    {
+     "label": "Paneer or Chhana Curry",
+     "box_2d": [
+      131,
+      299,
+      554,
+      602
+     ]
+    },
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      163,
+      539,
+      478,
+      773
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      508,
+      549,
+      824,
+      781
+     ]
+    }
+   ]
+  },
+  "B42": {
+   "dishes_on_plate": "Polao (13) + Paneer (11) + Ghugni (05) + Payesh (08)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Pulao",
+     "box_2d": [
+      348,
+      175,
+      809,
+      495
+     ]
+    },
+    {
+     "label": "Paneer or Chhana Curry",
+     "box_2d": [
+      177,
+      518,
+      580,
+      780
+     ]
+    },
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      551,
+      445,
+      894,
+      747
+     ]
+    },
+    {
+     "label": "Sweets or Payesh",
+     "box_2d": [
+      121,
+      296,
+      396,
+      552
+     ]
+    }
+   ]
+  },
+  "B43": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Aloo-soyabean (C1) + Unfamiliar (U0: Luchi (2 pcs))",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      216,
+      176,
+      838,
+      561
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      333,
+      241,
+      841,
+      572
+     ]
+    },
+    {
+     "label": "Soyabean Curry",
+     "box_2d": [
+      109,
+      412,
+      524,
+      787
+     ]
+    },
+    {
+     "label": "Luchi",
+     "box_2d": [
+      439,
+      597,
+      733,
+      827
+     ]
+    },
+    {
+     "label": "Luchi",
+     "box_2d": [
+      620,
+      493,
+      923,
+      719
+     ]
+    }
+   ]
+  },
+  "B44": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Aloo-soyabean (C1) + Unfamiliar (U0: Ripe banana (whole))",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      140,
+      260,
+      444,
+      487
+     ]
+    },
+    {
+     "label": "Soyabean Curry",
+     "box_2d": [
+      119,
+      492,
+      423,
+      720
+     ]
+    },
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      449,
+      224,
+      900,
+      613
+     ]
+    },
+    {
+     "label": "Seasonal Fruit (Banana, etc.)",
+     "box_2d": [
+      421,
+      597,
+      792,
+      786
+     ]
+    }
+   ]
+  },
+  "B45": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Aloo-soyabean (C1) + Unfamiliar (U0: Cream biscuits (2 pcs))",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      151,
+      355,
+      386,
+      535
+     ]
+    },
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      432,
+      248,
+      843,
+      580
+     ]
+    },
+    {
+     "label": "Soyabean Curry",
+     "box_2d": [
+      247,
+      545,
+      578,
+      765
+     ]
+    },
+    {
+     "label": "Biscuits",
+     "box_2d": [
+      580,
+      626,
+      720,
+      732
+     ]
+    },
+    {
+     "label": "Biscuits",
+     "box_2d": [
+      651,
+      572,
+      794,
+      680
+     ]
+    }
+   ]
+  },
+  "B46": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Aloo-soyabean (C1) + Unfamiliar (U0: Suji halwa scoop)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      220,
+      177,
+      709,
+      485
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      125,
+      378,
+      472,
+      697
+     ]
+    },
+    {
+     "label": "Soyabean Curry",
+     "box_2d": [
+      399,
+      490,
+      787,
+      766
+     ]
+    },
+    {
+     "label": "Suji Halwa",
+     "box_2d": [
+      604,
+      329,
+      887,
+      536
+     ]
+    }
+   ]
+  },
+  "B47": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Aloo-soyabean (C1) + Unfamiliar (U0: Fried beguni/pakora)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      325,
+      219,
+      832,
+      567
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      468,
+      450,
+      855,
+      733
+     ]
+    },
+    {
+     "label": "Soyabean Curry",
+     "box_2d": [
+      174,
+      467,
+      472,
+      732
+     ]
+    },
+    {
+     "label": "Fried Brinjal",
+     "box_2d": [
+      172,
+      315,
+      478,
+      572
+     ]
+    }
+   ]
+  },
+  "B48": {
+   "dishes_on_plate": "Rice (01) + Dal (02) + Aloo-soyabean (C1) + Unfamiliar (U0: Boiled chana-matar sprouts)",
+   "model": "gemini-3.5-flash-lite",
+   "detections": [
+    {
+     "label": "Steamed Rice",
+     "box_2d": [
+      360,
+      115,
+      794,
+      527
+     ]
+    },
+    {
+     "label": "Dal (Lentils)",
+     "box_2d": [
+      176,
+      222,
+      374,
+      494
+     ]
+    },
+    {
+     "label": "Soyabean Curry",
+     "box_2d": [
+      159,
+      487,
+      401,
+      811
+     ]
+    },
+    {
+     "label": "Chickpea Curry",
+     "box_2d": [
+      392,
+      572,
+      733,
+      889
+     ]
+    }
+   ]
+  }
+ }
+}
