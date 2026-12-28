@@ -12,6 +12,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, Unidentified
 
 MAX_IMAGE_SIDE = 1600
 
+# Opacity of the colour laid over a masked dish (0-255). Kept low so that the food's own colour shows.
+MASK_TINT = 30
+
 # High-contrast, colourblind-friendly RGB palette for bounding boxes.
 _PALETTE: tuple[tuple[int, int, int], ...] = (
     (22, 163, 74),    # green
@@ -266,13 +269,15 @@ def draw_masks(
 ) -> Image.Image:
     """Return a copy of `image` with each dish tinted, outlined and tagged in its box colour."""
     annotated = image.copy()
-    edge_size = 2 * max(1, round(min(image.size) / 300)) + 1  # MinFilter needs an odd size
+    edge = max(1, round(min(image.size) / 170))
     pairs = [(item, mask) for item, mask in zip(detections, masks) if mask is not None and mask.any()]
     # Largest first, so a dish lying on top of another stays visible.
     for item, mask in sorted(pairs, key=lambda pair: int(pair[1].sum()), reverse=True):
         color = _color_for_label(str(item.get("label", "")).strip())
+        # Blur and threshold: drops specks smaller than the outline, which would otherwise be solid blots.
         area = Image.fromarray(mask.astype(np.uint8) * 255)
-        inner = area.filter(ImageFilter.MinFilter(edge_size))
-        annotated.paste(color, mask=area.point(lambda v: 115 if v else 0))
+        area = area.filter(ImageFilter.BoxBlur(edge)).point(lambda v: 255 if v > 127 else 0)
+        inner = area.filter(ImageFilter.BoxBlur(edge)).point(lambda v: 255 if v == 255 else 0)
+        annotated.paste(color, mask=area.point(lambda v: MASK_TINT if v else 0))
         annotated.paste(color, mask=Image.fromarray(np.asarray(area) - np.asarray(inner)))
     return draw_boxes(annotated, [item for item, _ in pairs], outline=False)

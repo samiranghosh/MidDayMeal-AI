@@ -136,6 +136,18 @@ def test_draw_masks_tints_only_masked_dishes_and_keeps_the_original() -> None:
     assert IMAGE.getpixel((150, 92)) == (255, 255, 255)
 
 
+def test_draw_masks_keeps_the_food_colour_and_skips_specks() -> None:
+    food = Image.new("RGB", (600, 600), (200, 150, 40))
+    mask = np.zeros((600, 600), dtype=bool)
+    mask[100:500, 100:500] = True
+    mask[300:302, 200:202] = False  # a speck, smaller than the outline
+    drawn = utils.draw_masks(food, [{"label": "Papad", "box_2d": [167, 167, 833, 833]}], [mask])
+    inside = drawn.getpixel((300, 300))
+    assert max(abs(a - b) for a, b in zip(inside, (200, 150, 40))) <= 30
+    assert drawn.getpixel((201, 296)) == inside
+    assert drawn.getpixel((497, 300)) == utils._color_for_label("Papad")
+
+
 def _app(monkeypatch: pytest.MonkeyPatch, available: bool, job: Future | None = None) -> AppTest:
     monkeypatch.setattr(segmentation, "is_available", lambda: available)
     monkeypatch.setattr("models.check_plate", lambda image: "served")
