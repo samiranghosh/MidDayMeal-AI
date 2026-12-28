@@ -49,7 +49,7 @@ MENU_GROUPS: dict[str, str] = {
     "Dal (Lentils)": "Pulse",
     "Rajma Curry": "Pulse",
     "Chickpea Curry": "Pulse",
-    "Boiled Egg (Whole)": "Protein",
+    "Egg (Whole)": "Protein",
     "Egg Curry": "Protein",
     "Soyabean Curry": "Protein",
     "Paneer or Chhana Curry": "Protein",
