@@ -48,6 +48,30 @@ def test_freeform_labels_are_classified() -> None:
     assert scoring.classify_label("Suji Halwa") == scoring.EXTRA_GROUP
 
 
+@pytest.mark.parametrize(
+    ("label", "group"),
+    [
+        ("Eggplant Curry", "Vegetable"),  # not "egg"
+        ("Fish Curry with Eggplant", "Protein"),
+        ("Dalia", "Staple"),  # not "dal"
+        ("Vegetable Dalia", "Staple"),
+        ("Green Peas Curry", "Vegetable"),  # same as the menu's Potato-Peas Curry
+        ("Yellow Peas Curry", "Pulse"),  # dried peas, as in ghugni
+        ("Chickpeas Masala", "Pulse"),
+        ("Tomato Chutney", "Extra"),  # same as the menu's Chutney
+    ],
+)
+def test_lookalike_names_get_the_right_group(label: str, group: str) -> None:
+    assert scoring.classify_label(label) == group
+
+
+def test_eggplant_and_brinjal_score_the_same() -> None:
+    eggplant = scoring.compute_plate_score(_rows("Steamed Rice", "Dal (Lentils)", "Eggplant Curry"))
+    brinjal = scoring.compute_plate_score(_rows("Steamed Rice", "Dal (Lentils)", "Fried Brinjal"))
+    assert _scores(eggplant) == _scores(brinjal)
+    assert eggplant["total"] == brinjal["total"]
+
+
 def test_review_rows_deduplicate_labels() -> None:
     detections = [*MOCK_DETECTIONS, {"label": "Pulao", "box_2d": [0, 0, 100, 100]}]
     rows = scoring.build_review_rows(detections)

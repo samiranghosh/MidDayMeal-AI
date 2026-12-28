@@ -66,12 +66,18 @@ MENU_GROUPS: dict[str, str] = {
 
 # The model may name dishes outside the menu (for example "Fish Curry" or "Roti").
 # These keywords classify them; the first matching group wins, so protein is checked
-# before vegetable ("egg curry" is protein, not a vegetable curry).
+# before vegetable ("egg curry" is protein, not a vegetable curry). Keywords match inside
+# words, so names that contain another food's keyword are replaced first.
+_SYNONYMS: dict[str, str] = {
+    "eggplant": "brinjal",  # contains "egg"
+    "dalia": "cracked wheat",  # contains "dal"
+}
 _KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Protein", ("egg", "fish", "chicken", "mutton", "meat", "prawn", "shrimp", "soya", "soy", "paneer", "chhana", "tofu")),
-    ("Pulse", ("dal", "lentil", "rajma", "chickpea", "chhola", "chole", "ghugni", "moong", "masoor", "peas curry", "sambar")),
-    ("Staple", ("rice", "pulao", "pulav", "khichdi", "khichuri", "roti", "chapati", "chapatti", "paratha", "puri", "bread", "poha", "upma", "noodle")),
-    ("Vegetable", ("vegetable", "veg", "sabzi", "potato", "aloo", "brinjal", "gourd", "pumpkin", "cabbage", "cauliflower", "beans", "carrot", "tomato", "saag", "greens", "spinach", "bhaji", "curry")),
+    ("Pulse", ("dal", "lentil", "rajma", "chickpea", "chhola", "chole", "ghugni", "moong", "masoor", "yellow peas", "white peas", "dried peas", "sambar")),
+    ("Staple", ("rice", "pulao", "pulav", "khichdi", "khichuri", "roti", "chapati", "chapatti", "paratha", "puri", "bread", "poha", "upma", "noodle", "cracked wheat")),
+    (EXTRA_GROUP, ("chutney",)),
+    ("Vegetable", ("vegetable", "veg", "sabzi", "potato", "aloo", "brinjal", "gourd", "pumpkin", "cabbage", "cauliflower", "beans", "carrot", "tomato", "saag", "greens", "spinach", "bhaji", "peas", "curry")),
 )
 
 
@@ -80,6 +86,8 @@ def classify_label(label: str) -> str:
     if label in MENU_GROUPS:
         return MENU_GROUPS[label]
     lowered = label.lower()
+    for name, synonym in _SYNONYMS.items():
+        lowered = lowered.replace(name, synonym)
     for group, words in _KEYWORDS:
         if any(word in lowered for word in words):
             return group
