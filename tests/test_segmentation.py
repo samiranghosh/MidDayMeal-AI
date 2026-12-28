@@ -22,6 +22,11 @@ DETECTIONS = [
 ]
 
 
+def _predict_boxes(image: Image.Image, boxes: list[tuple[int, int, int, int]]) -> tuple[np.ndarray, np.ndarray]:
+    masks = _fill_boxes(image, boxes)
+    return masks, np.stack([masks] * 3, axis=1)
+
+
 def _fill_boxes(image: Image.Image, boxes: list[tuple[int, int, int, int]]) -> np.ndarray:
     masks = np.zeros((len(boxes), image.height, image.width), dtype=bool)
     for mask, (x1, y1, x2, y2) in zip(masks, boxes):
@@ -30,11 +35,30 @@ def _fill_boxes(image: Image.Image, boxes: list[tuple[int, int, int, int]]) -> n
 
 
 def test_masks_line_up_with_detections(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(segmentation, "_predict", _fill_boxes)
+    monkeypatch.setattr(segmentation, "_predict", _predict_boxes)
     rice, dal, papad = segmentation.segment_dishes(IMAGE, DETECTIONS)
     assert rice.shape == (100, 200) and rice[:, :100].all() and not rice[:, 100:].any()
     assert dal is None
     assert papad.sum() == 50 * 100 and papad[50:, 100:].all()
+
+
+def test_curry_joins_pieces_and_gravy_but_leaves_other_dishes_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+    detections = [
+        {"label": "Egg Curry", "box_2d": [0, 0, 1000, 500]},  # x 0-100, y 0-100
+        {"label": "Steamed Rice", "box_2d": [0, 400, 1000, 1000]},  # x 80-200
+    ]
+
+    def predict(image: Image.Image, boxes: list) -> tuple[np.ndarray, np.ndarray]:
+        egg, rice = _fill_boxes(image, [(30, 30, 50, 50), (80, 0, 200, 100)])
+        ring = _fill_boxes(image, [(10, 10, 120, 90)])[0]  # gravy, spilling past the box and onto the rice
+        ring[20:70, 20:70] = False  # leaves a gap between egg and gravy
+        curry = np.stack([egg, ring, egg])
+        return np.stack([egg, rice]), np.stack([curry, np.stack([rice, rice | ring, rice])])
+
+    monkeypatch.setattr(segmentation, "_predict", predict)
+    curry, rice = segmentation.segment_dishes(IMAGE, detections)
+    assert curry[10:90, 10:80].all() and curry.sum() == 80 * 70
+    assert rice.sum() == 100 * 120  # dishes without gravy keep SAM 3's own mask
 
 
 def test_no_usable_box_never_loads_the_model(monkeypatch: pytest.MonkeyPatch) -> None:
