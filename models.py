@@ -99,7 +99,7 @@ def _parse_and_validate(raw_text: str, width: int, height: int) -> list[dict[str
         raw_label = str(item.get("label", "")).strip()
         if not raw_label:
             continue
-        # Preserve specific food names for dishes outside the 19-item menu
+        # Preserve specific food names for dishes outside the 21-item menu
         # rather than collapsing them to "Other Food Item".
         label = raw_label
 

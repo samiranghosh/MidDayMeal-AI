@@ -1,6 +1,6 @@
 """Menu taxonomy, prompt template, and JSON response schema for food detection.
 
-All 19 Kolkata Mid-Day Meal menu items, their Bengali translations, and visual
+All 21 Kolkata Mid-Day Meal menu items, their Bengali translations, and visual
 disambiguation cues live in this single module so prompts, validation, and UI
 tables stay strictly in sync.
 """
@@ -11,7 +11,7 @@ from __future__ import annotations
 OTHER_LABEL = "Other Food Item"
 OTHER_BENGALI = "অন্যান্য খাবার"
 
-# Closed 19-item Kolkata Mid-Day Meal menu taxonomy.
+# Closed 21-item Kolkata Mid-Day Meal menu taxonomy.
 # Each entry defines:
 #   en  - canonical English label (sent to the model enum & drawn on images)
 #   bn  - exact Bengali display name (looked up locally for the UI table)
@@ -56,6 +56,16 @@ MENU: list[dict[str, str]] = [
         "en": "Paneer or Chhana Curry",
         "bn": "পনির বা ছানার তরকারি",
         "cue": "Smooth, dense white/golden-fried cubes of paneer or soft chhana balls in thick rich gravy.",
+    },
+    {
+        "en": "Fish Curry",
+        "bn": "মাছের তরকারি (ঝোল)",
+        "cue": "Fish piece or steak, often fried brown with visible skin or central bone, served in or beside spiced gravy.",
+    },
+    {
+        "en": "Chicken Curry",
+        "bn": "মুরগির তরকারি (ঝোল)",
+        "cue": "Chicken pieces, often with visible bone, in thin gravy or coated in thick dark spiced masala.",
     },
     {
         "en": "Rajma Curry",
@@ -114,7 +124,7 @@ MENU: list[dict[str, str]] = [
     },
 ]
 
-# Ordered list of all valid schema labels (18 menu items + fallback).
+# Ordered list of all valid schema labels (21 menu items + fallback).
 LABELS: list[str] = [item["en"] for item in MENU] + [OTHER_LABEL]
 ALLOWED_LABELS: frozenset[str] = frozenset(LABELS)
 
@@ -124,7 +134,7 @@ BENGALI[OTHER_LABEL] = OTHER_BENGALI
 
 # Strict JSON Schema passed to Gemini structured outputs.
 # Note: confidence and bengali_label are intentionally excluded.
-# No enum lock on `label` so dishes outside the 19-item menu receive specific
+# No enum lock on `label` so dishes outside the 21-item menu receive specific
 # food names instead of a generic "Other" label.
 RESPONSE_SCHEMA: dict = {
     "type": "ARRAY",
@@ -134,7 +144,7 @@ RESPONSE_SCHEMA: dict = {
             "label": {
                 "type": "STRING",
                 "description": (
-                    "Exact matching menu label from the 19-item list, or a specific "
+                    "Exact matching menu label from the 21-item list, or a specific "
                     "English dish name if the food is not on that list. Never output 'Other'."
                 ),
             },
@@ -170,7 +180,7 @@ def build_prompt() -> str:
         "2. Tight boxes: box_2d must wrap tightly around the food itself ([ymin, xmin, ymax, xmax] integers from 0 to 1000), not the surrounding bowl or plate rim.\n"
         "3. Separate portions: produce one box per separate food portion. Never merge touching curries, rice, or side dishes into a single box.\n"
         "4. Use the visual cues carefully to tell lookalike dishes apart (for example, Steamed Rice vs Pulao vs Khichdi, or Soyabean Curry vs Potato Curry vs Potato-Peas Curry vs Mixed Seasonal Vegetable Curry).\n"
-        "5. If a dish matches one of the 19 preferred labels above, use that exact English label.\n"
-        "6. If an edible food item does NOT match any of the 19 labels above, NEVER return 'Other', 'Other Food Item', or 'Unknown'. Instead, give it a specific, accurate English food name (for example, 'Fish Curry', 'Roti', 'Fried Brinjal', or 'Suji Halwa').\n"
+        "5. If a dish matches one of the 21 preferred labels above, use that exact English label.\n"
+        "6. If an edible food item does NOT match any of the 21 labels above, NEVER return 'Other', 'Other Food Item', or 'Unknown'. Instead, give it a specific, accurate English food name (for example, 'Roti', 'Luchi', 'Fried Brinjal', or 'Suji Halwa').\n"
         "7. If there is no edible food in the image, return an empty JSON array [].\n"
     )

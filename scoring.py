@@ -41,7 +41,7 @@ PARAMETER_NAMES: dict[str, str] = {
     "P4": "Extra Items",
 }
 
-# Food group of every item in the closed 19-item menu (keys are the English labels).
+# Food group of every item in the closed 21-item menu (keys are the English labels).
 MENU_GROUPS: dict[str, str] = {
     "Steamed Rice": "Staple",
     "Pulao": "Staple",
@@ -53,6 +53,8 @@ MENU_GROUPS: dict[str, str] = {
     "Egg Curry": "Protein",
     "Soyabean Curry": "Protein",
     "Paneer or Chhana Curry": "Protein",
+    "Fish Curry": "Protein",
+    "Chicken Curry": "Protein",
     "Mixed Seasonal Vegetable Curry": "Vegetable",
     "Potato Curry": "Vegetable",
     "Potato-Peas Curry": "Vegetable",
@@ -64,7 +66,7 @@ MENU_GROUPS: dict[str, str] = {
     "Sweets or Payesh": EXTRA_GROUP,
 }
 
-# The model may name dishes outside the menu (for example "Fish Curry" or "Roti").
+# The model may name dishes outside the menu (for example "Roti" or "Luchi").
 # These keywords classify them; the first matching group wins, so protein is checked
 # before vegetable ("egg curry" is protein, not a vegetable curry). Keywords match inside
 # words, so names that contain another food's keyword are replaced first.

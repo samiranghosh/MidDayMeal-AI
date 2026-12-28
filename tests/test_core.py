@@ -21,9 +21,9 @@ def _png_bytes(width: int = 400, height: int = 300, color: tuple[int, int, int] 
 
 
 def test_taxonomy_integrity() -> None:
-    assert len(prompts.MENU) == 19
-    assert len(prompts.LABELS) == 20
-    assert len(set(prompts.LABELS)) == 20
+    assert len(prompts.MENU) == 21
+    assert len(prompts.LABELS) == 22
+    assert len(set(prompts.LABELS)) == 22
     assert prompts.OTHER_LABEL in prompts.LABELS
 
     for label in prompts.LABELS:
