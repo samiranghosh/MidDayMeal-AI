@@ -187,7 +187,9 @@ def render(saved: dict[str, Any], result: dict[str, Any]) -> str:
     lines = [
         "# Dish recognition baseline", "",
         "> **These plates are synthetic (AI-generated).** The results do not show how well the app "
-        "works on real school photos.", "",
+        "works on real school photos.",
+        "> ImageList names the generator as \"nanobanana\", Google's own image model, so a Gemini model may find "
+        "these images easier than photos.", "",
         f"- Plates: {n} of {len(PLATES)}" + ("" if n == len(PLATES) else " (**incomplete run**)"),
         f"- Model: {', '.join(f'{m} ({c} plates)' for m, c in answered.items())}",
         f"- Started: {saved['started']}; prompt SHA-256 `{saved['prompt_sha256'][:12]}`",
