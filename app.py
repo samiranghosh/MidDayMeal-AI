@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import hashlib
 import html
@@ -13,7 +14,8 @@ from models import DetectionError, detect_food
 from prompts import BENGALI
 from schools import OTHER_SCHOOL_OPTION, SCHOOL_PLACEHOLDER, SCHOOLS
 from scoring import DISH_TARGET, GROUPS, PRESENCE_POINTS, VARIETY_POINTS, build_review_rows, compute_plate_score
-from utils import InvalidImageError, draw_boxes, load_image
+from segmentation import SegmentationError, is_available, segment_dishes
+from utils import InvalidImageError, draw_boxes, draw_masks, load_image
 
 APP_HEADING = "AI-Based Food Quality Assessment for the Mid-Day Meal Scheme"
 
@@ -385,6 +387,51 @@ def _render_score_section(detections: list[dict]) -> None:
     )
 
 
+@st.cache_resource
+def _mask_worker() -> ThreadPoolExecutor:
+    """One shared worker, so that several users cannot run SAM 3 at once and exhaust memory."""
+    return ThreadPoolExecutor(max_workers=1, thread_name_prefix="sam3")
+
+
+def _clear_masks() -> None:
+    """Forget the masks of the previous analysis and drop its job if it has not started."""
+    job: Future | None = st.session_state.pop("mask_job", None)
+    if job is not None:
+        job.cancel()
+
+
+@st.fragment(run_every=2)
+def _wait_for_masks() -> None:
+    """Poll the mask job without blocking the rest of the page."""
+    job: Future | None = st.session_state.get("mask_job")
+    if job is None or job.done():
+        st.rerun()
+    st.info("Outlining each dish. This can take up to a minute; you can review the score meanwhile.")
+
+
+def _render_masks(image, detections: list[dict]) -> None:
+    """Show dish masks when ready, or a progress note while they are being made."""
+    if not is_available():
+        return
+    st.markdown(
+        '<div class="result-section-heading"><span>Dish Masks</span></div>',
+        unsafe_allow_html=True,
+    )
+    if "mask_job" not in st.session_state:
+        st.session_state["mask_job"] = _mask_worker().submit(segment_dishes, image, detections)
+    job: Future = st.session_state["mask_job"]
+    if not job.done():
+        _wait_for_masks()
+        return
+    try:
+        masks = job.result()
+    except SegmentationError as exc:
+        st.warning(str(exc))
+        return
+    st.image(draw_masks(image, detections, masks), width="stretch")
+    st.caption("Masks are drawn by AI from the boxes above. Dishes with loose gravy may be outlined incompletely.")
+
+
 def main() -> None:
     st.set_page_config(
         page_title=APP_HEADING,
@@ -435,6 +482,7 @@ def main() -> None:
         st.session_state.pop("uploaded_at", None)
         st.session_state.pop("detections", None)
         st.session_state.pop("error_message", None)
+        _clear_masks()
         st.button("Analyze Food Plate", type="primary", disabled=True, width="stretch")
         return
 
@@ -447,6 +495,7 @@ def main() -> None:
         st.session_state["uploaded_at"] = _current_ist_timestamp()
         st.session_state.pop("detections", None)
         st.session_state.pop("error_message", None)
+        _clear_masks()
 
     uploaded_at = st.session_state.get("uploaded_at") or _current_ist_timestamp()
 
@@ -470,6 +519,7 @@ def main() -> None:
 
     if analyze_clicked and can_analyze:
         st.session_state.pop("error_message", None)
+        _clear_masks()
         with st.spinner("Identifying food items..."):
             try:
                 st.session_state["detections"] = detect_food(processed_image)
@@ -510,6 +560,7 @@ def main() -> None:
         )
         annotated_image = draw_boxes(processed_image, detections)
         st.image(annotated_image, width="stretch")
+        _render_masks(processed_image, detections)
 
     with right_col:
         rows = _deduplicated_rows(detections)

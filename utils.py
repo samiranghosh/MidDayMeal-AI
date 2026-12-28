@@ -7,7 +7,8 @@ import io
 import math
 from typing import Any
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, UnidentifiedImageError
 
 MAX_IMAGE_SIDE = 1600
 
@@ -192,8 +193,12 @@ def _choose_tag_rect(
 def draw_boxes(
     image: Image.Image,
     detections: list[dict[str, Any]],
+    outline: bool = True,
 ) -> Image.Image:
-    """Return a copy of `image` with colour-coded English bounding boxes drawn."""
+    """Return a copy of `image` with colour-coded English bounding boxes drawn.
+
+    With `outline=False` only the name tags are drawn, for use on top of dish masks.
+    """
     annotated = image.copy()
     width, height = annotated.size
     if width <= 0 or height <= 0 or not detections:
@@ -219,7 +224,8 @@ def draw_boxes(
         x1, y1, x2, y2 = pixel_box
         color = _color_for_label(label)
 
-        draw.rectangle([x1, y1, x2, y2], outline=color, width=line_width)
+        if outline:
+            draw.rectangle([x1, y1, x2, y2], outline=color, width=line_width)
 
         # Keep even long labels compact (max 45% of image width unless image is tiny).
         max_tag_width = max(int(width * 0.48), min(width, 260))
@@ -251,3 +257,22 @@ def draw_boxes(
         )
 
     return annotated
+
+
+def draw_masks(
+    image: Image.Image,
+    detections: list[dict[str, Any]],
+    masks: list[np.ndarray | None],
+) -> Image.Image:
+    """Return a copy of `image` with each dish tinted, outlined and tagged in its box colour."""
+    annotated = image.copy()
+    edge_size = 2 * max(1, round(min(image.size) / 300)) + 1  # MinFilter needs an odd size
+    pairs = [(item, mask) for item, mask in zip(detections, masks) if mask is not None and mask.any()]
+    # Largest first, so a dish lying on top of another stays visible.
+    for item, mask in sorted(pairs, key=lambda pair: int(pair[1].sum()), reverse=True):
+        color = _color_for_label(str(item.get("label", "")).strip())
+        area = Image.fromarray(mask.astype(np.uint8) * 255)
+        inner = area.filter(ImageFilter.MinFilter(edge_size))
+        annotated.paste(color, mask=area.point(lambda v: 115 if v else 0))
+        annotated.paste(color, mask=Image.fromarray(np.asarray(area) - np.asarray(inner)))
+    return draw_boxes(annotated, [item for item, _ in pairs], outline=False)
