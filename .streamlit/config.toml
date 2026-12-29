@@ -1,0 +1,4 @@
+# The app's own styles assume a light page. Without this, a browser in dark mode gets
+# a near-white scrollbar and near-white labels on the white background.
+[theme]
+base = "light"
