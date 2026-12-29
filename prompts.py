@@ -132,32 +132,28 @@ ALLOWED_LABELS: frozenset[str] = frozenset(LABELS)
 BENGALI: dict[str, str] = {item["en"]: item["bn"] for item in MENU}
 BENGALI[OTHER_LABEL] = OTHER_BENGALI
 
-# Strict JSON Schema passed to Gemini structured outputs.
+# Strict JSON Schema that llama-server holds the answer to.
 # Note: confidence and bengali_label are intentionally excluded.
 # No enum lock on `label` so dishes outside the 21-item menu receive specific
 # food names instead of a generic "Other" label.
 RESPONSE_SCHEMA: dict = {
-    "type": "ARRAY",
+    "type": "array",
     "items": {
-        "type": "OBJECT",
+        "type": "object",
         "properties": {
             "label": {
-                "type": "STRING",
+                "type": "string",
                 "description": (
                     "Exact matching menu label from the 21-item list, or a specific "
                     "English dish name if the food is not on that list. Never output 'Other'."
                 ),
             },
             "box_2d": {
-                "type": "ARRAY",
-                "items": {"type": "INTEGER"},
+                "type": "array",
+                "items": {"type": "integer"},
                 "minItems": 4,
                 "maxItems": 4,
                 "description": "Tight bounding box [ymin, xmin, ymax, xmax] normalized to 0-1000.",
-            },
-            "visual_note": {
-                "type": "STRING",
-                "description": "Short internal visual cue explaining the choice (debug only).",
             },
         },
         "required": ["label", "box_2d"],
@@ -170,17 +166,16 @@ PLATE_STATES: tuple[str, ...] = (
     "person", "personal", "screen", "blurry", "several", "empty", "cropped", "eaten", "served",
 )
 PLATE_STATE_SCHEMA: dict = {
-    "type": "OBJECT",
+    "type": "object",
     "properties": {
         "cut_edges": {
-            "type": "ARRAY",
-            "items": {"type": "STRING", "enum": ["left", "right", "top", "bottom"]},
+            "type": "array",
+            "items": {"type": "string", "enum": ["left", "right", "top", "bottom"]},
         },
-        "state": {"type": "STRING", "enum": list(PLATE_STATES)},
+        "state": {"type": "string", "enum": list(PLATE_STATES)},
     },
-    # The model names the edges that cut the plate before it settles on a state. Asked only for a state, it answered
-    # "served" for plates with nearly half cut off.
-    "propertyOrdering": ["cut_edges", "state"],
+    # The answer follows this order: the model names the edges that cut the plate before it settles on a state. Asked
+    # only for a state, Gemini answered "served" for plates with nearly half cut off.
     "required": ["cut_edges", "state"],
 }
 PLATE_STATE_PROMPT = (

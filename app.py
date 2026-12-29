@@ -562,7 +562,7 @@ def main() -> None:
         _clear_masks()
         with st.spinner("Identifying food items..."):
             try:
-                # The local check comes first, so that photos of people are never sent to the AI service.
+                # The local check comes first, so that a photo of a person is declined without asking Gemma.
                 plate_state = check_photo(processed_image) or check_plate(processed_image)
                 if plate_state in NOT_EVALUATED:
                     st.session_state.pop("detections", None)

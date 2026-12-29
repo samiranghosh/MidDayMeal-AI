@@ -1,10 +1,10 @@
 """Measure dish recognition (models.detect_food) on synthetic plates B01-B48.
 
-    python evaluate.py --data samples      # calls Gemini, then writes the report
-    python evaluate.py --rescore           # rebuilds the report from saved predictions, no key
+    python evaluate.py --data samples      # asks Gemma, then writes the report
+    python evaluate.py --rescore           # rebuilds the report from saved predictions, no model
 
 --data is a folder holding ImageList.xlsx and the plate images (directly or in images/).
-GEMINI_API_KEY is read from the environment or .env. An interrupted run resumes: plates
+Start llama-server first (see README.md). An interrupted run resumes: plates
 already saved are not sent again unless --fresh is given.
 """
 
@@ -25,7 +25,7 @@ from dish_mapping import AGREED, OUT_OF_SCOPE, expected_dishes, map_label
 from prompts import build_prompt
 from utils import load_image
 
-DEFAULT_OUT = Path(__file__).parent / "results" / "baseline"
+DEFAULT_OUT = Path(__file__).parent / "results" / "gemma"
 PLATES = [f"B{n:02d}" for n in range(1, 49)]
 
 
@@ -60,48 +60,23 @@ def load_truth(data: Path) -> dict[str, dict[str, Any]]:
 
 # ---------------------------------------------------------------- model calls
 
-class _RecordingClient:
-    """Pass-through Gemini client that remembers which model answered last."""
-
-    def __init__(self, client: Any) -> None:
-        self._client = client
-        self.models = self
-        self.last_model: str | None = None
-
-    def generate_content(self, *, model: str, **kwargs: Any) -> Any:
-        self.last_model = model
-        return self._client.models.generate_content(model=model, **kwargs)
-
-
-def make_client() -> _RecordingClient:
-    models.load_dotenv()
-    key = models._get_secret("GEMINI_API_KEY")
-    if not key:
-        sys.exit("GEMINI_API_KEY is not set. Add it to the environment or .env (never commit it).")
-    options = models.types.HttpOptions(
-        timeout=models.REQUEST_TIMEOUT_MS, retry_options=models.types.HttpRetryOptions(attempts=1)
-    )
-    return _RecordingClient(models.genai.Client(api_key=key, http_options=options))
-
-
 def predict(truth: dict[str, dict[str, Any]], saved: dict[str, Any], out: Path, tries: int) -> None:
     """Fill saved['plates'] by calling the app's own detect_food; saves after every plate."""
-    client = make_client()
     for plate, row in truth.items():
         if plate in saved["plates"]:
             continue
         image = load_image(row["path"].read_bytes())
         for attempt in range(1, tries + 1):
             try:
-                detections = models.detect_food(image, client=client)
+                detections = models.detect_food(image)
                 break
             except models.DetectionError as exc:
-                if "API_KEY" in str(exc) or "rejected the model" in str(exc) or attempt == tries:
+                if attempt == tries:
                     sys.exit(f"{plate} failed after {attempt} tries: {exc} Run the same command again to resume.")
                 time.sleep(min(60, 5 * 2**attempt))
         saved["plates"][plate] = {
             "dishes_on_plate": row["dishes_on_plate"],
-            "model": client.last_model,
+            "model": saved["model"],
             "detections": detections,
         }
         out.mkdir(parents=True, exist_ok=True)
@@ -185,15 +160,15 @@ def render(saved: dict[str, Any], result: dict[str, Any]) -> str:
     rows, n = result["rows"], len(result["rows"])
     answered = Counter(p["model"] for p in saved["plates"].values())
     lines = [
-        "# Dish recognition baseline", "",
+        "# Dish recognition results", "",
         "> **These plates are synthetic (AI-generated).** The results do not show how well the app "
         "works on real school photos.",
-        "> ImageList names the generator as \"nanobanana\", Google's own image model, so a Gemini model may find "
+        "> ImageList names the generator as \"nanobanana\", Google's own image model, so Google's Gemma and Gemini may find "
         "these images easier than photos.", "",
         f"- Plates: {n} of {len(PLATES)}" + ("" if n == len(PLATES) else " (**incomplete run**)"),
         f"- Model: {', '.join(f'{m} ({c} plates)' for m, c in answered.items())}",
         f"- Started: {saved['started']}; prompt SHA-256 `{saved['prompt_sha256'][:12]}`",
-        "- One answer per plate. The model is not deterministic, so a new run can differ.",
+        "- One answer per plate. A new run can differ.",
         "- Dish names follow the agreed 21-dish list; see `dish_mapping.py`.", "",
         "## Overall", "",
         *table(["Measure", "Result"], [
@@ -232,8 +207,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, default=Path("samples"), help="folder with ImageList.xlsx and the images")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="folder for predictions.json and report.md")
-    parser.add_argument("--model", default=models.MODEL_NAME, choices=[m for m, _ in models.GEMINI_MODELS],
-                        help="the one Gemini model to measure; the app's fallbacks are off so results are not mixed")
     parser.add_argument("--rescore", action="store_true", help="only rebuild the report from saved predictions")
     parser.add_argument("--fresh", action="store_true", help="discard saved predictions and call the model again")
     parser.add_argument("--tries", type=int, default=5, help="tries per plate on temporary API errors")
@@ -246,11 +219,10 @@ def main() -> None:
             sys.exit(f"No saved predictions at {path}")
     else:
         prompt_hash = hashlib.sha256(build_prompt().encode()).hexdigest()
-        if saved and (saved["model"], saved["prompt_sha256"]) != (args.model, prompt_hash):
+        if saved and (saved["model"], saved["prompt_sha256"]) != (models.MODEL_NAME, prompt_hash):
             sys.exit("Saved predictions used another model or prompt. Use --fresh, or --out for a new folder.")
-        saved = saved or {"model": args.model, "prompt_sha256": prompt_hash,
+        saved = saved or {"model": models.MODEL_NAME, "prompt_sha256": prompt_hash,
                           "started": datetime.now(timezone.utc).isoformat(timespec="seconds"), "plates": {}}
-        models.GEMINI_MODELS = tuple(m for m in models.GEMINI_MODELS if m[0] == args.model)
         predict(load_truth(args.data), saved, args.out, args.tries)
 
     report = render(saved, score(saved["plates"]))

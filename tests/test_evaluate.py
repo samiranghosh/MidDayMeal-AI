@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from types import SimpleNamespace
 
 import pytest
 from PIL import Image
@@ -76,18 +75,17 @@ def test_predict_uses_app_code_saves_and_resumes(tmp_path, monkeypatch) -> None:
     Image.new("RGB", (40, 30)).save(image)
     calls = []
 
-    def generate_content(**kwargs):
-        calls.append(kwargs["model"])
-        return SimpleNamespace(candidates=None, text='[{"label": "Papad", "box_2d": [0, 0, 500, 500]}]')
+    def detect_food(image):
+        calls.append(image.size)
+        return [{"label": "Papad", "box_2d": [0, 0, 500, 500]}]
 
-    fake = evaluate._RecordingClient(SimpleNamespace(models=SimpleNamespace(generate_content=generate_content)))
-    monkeypatch.setattr(evaluate, "make_client", lambda: fake)
+    monkeypatch.setattr(models, "detect_food", detect_food)
     row = {"path": image, "dishes_on_plate": "Papad (09)", }
     saved = {"model": "m", "prompt_sha256": "0" * 64, "started": "now", "plates": {}}
     evaluate.predict({"B01": row}, saved, tmp_path / "out", tries=1)
     evaluate.predict({"B01": row, "B02": row}, saved, tmp_path / "out", tries=1)
 
     on_disk = json.loads((tmp_path / "out" / "predictions.json").read_text())
-    assert calls == [models.MODEL_NAME] * 2  # B01 was not sent twice
+    assert calls == [(40, 30)] * 2  # B01 was not sent twice
     assert on_disk["plates"]["B02"]["detections"][0]["label"] == "Papad"
     assert "synthetic" in evaluate.render(saved, evaluate.score(saved["plates"]))

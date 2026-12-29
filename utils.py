@@ -76,7 +76,7 @@ def to_pixels(
     width: int,
     height: int,
 ) -> tuple[int, int, int, int] | None:
-    """Convert normalized Gemini [ymin, xmin, ymax, xmax] (0-1000) to pixel coords.
+    """Convert normalized [ymin, xmin, ymax, xmax] (0-1000) to pixel coords.
 
     Returns:
         (x1, y1, x2, y2) integer pixel tuple, or None if invalid or zero-area.

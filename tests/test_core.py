@@ -1,4 +1,4 @@
-"""Offline unit tests for taxonomy, image processing, bounding boxes, and Gemini parsing."""
+"""Offline unit tests for taxonomy, image processing, bounding boxes, and the Gemma client."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import io
 from types import SimpleNamespace
 
 import pytest
+import requests
 from PIL import Image
 
 import models
@@ -87,128 +88,81 @@ def test_draw_boxes_preserves_size_and_does_not_mutate_input() -> None:
     assert getattr(font, "size", 0) >= 40
 
 
-def _fake_client_with_text(response_text: str) -> object:
-    class _FakeModels:
-        def generate_content(self, **kwargs):
-            return SimpleNamespace(text=response_text, candidates=[])
+def _answer(monkeypatch: pytest.MonkeyPatch, text: str, status: int = 200) -> list[dict]:
+    """Make the Gemma server answer with this text, and record what it was sent."""
+    sent: list[dict] = []
 
-    return SimpleNamespace(models=_FakeModels())
+    def post(url: str, **kwargs):
+        sent.append({"url": url, **kwargs})
+        return SimpleNamespace(
+            status_code=status, text=text, json=lambda: {"choices": [{"message": {"content": text}}]}
+        )
+
+    monkeypatch.setattr(models, "load_dotenv", lambda: None)
+    monkeypatch.setattr(models.requests, "post", post)
+    return sent
 
 
-def test_detect_food_parsing_and_sanitization() -> None:
-    img = Image.new("RGB", (500, 500))
-    fake_json = (
-        '[{"label": "Pulao", "box_2d": [100, 100, 500, 500], "visual_note": "yellow rice"},'
+def test_detect_food_parsing_and_sanitization(monkeypatch: pytest.MonkeyPatch) -> None:
+    _answer(
+        monkeypatch,
+        '[{"label": "Pulao", "box_2d": [100, 100, 500, 500]},'
         ' {"label": "Fish Curry", "box_2d": [550, 550, 800, 800]},'
-        ' {"label": "Dal (Lentils)", "box_2d": [10, 20, 30]}]'
+        ' {"label": "Dal (Lentils)", "box_2d": [10, 20, 30]}]',
     )
-    results = models.detect_food(img, client=_fake_client_with_text(fake_json))
-    assert results == [
+    assert models.detect_food(Image.new("RGB", (500, 500))) == [
         {"label": "Pulao", "box_2d": [100, 100, 500, 500]},
         {"label": "Fish Curry", "box_2d": [550, 550, 800, 800]},
     ]
 
 
-def test_detect_food_empty_and_error_cases(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_photos_go_only_to_the_gemma_server(monkeypatch: pytest.MonkeyPatch) -> None:
     img = Image.new("RGB", (300, 300))
+    monkeypatch.setenv("GEMINI_API_KEY", "left-over-key")
+    monkeypatch.setenv("GROQ_API_KEY", "left-over-key")
+    monkeypatch.delenv("GEMMA_URL", raising=False)
+    sent = _answer(monkeypatch, "[]")
+    assert models.detect_food(img) == []
+    monkeypatch.setenv("GEMMA_URL", "http://10.0.0.5:9000/")
+    models.detect_food(img)
+    assert [s["url"] for s in sent] == [
+        "http://127.0.0.1:8080/v1/chat/completions", "http://10.0.0.5:9000/v1/chat/completions"]
+    assert "left-over-key" not in str(sent)
+    photo, prompt = sent[0]["json"]["messages"][0]["content"]
+    assert photo["image_url"]["url"].startswith("data:image/jpeg;base64,")
+    assert prompt["text"] == prompts.build_prompt()
 
-    assert models.detect_food(img, client=_fake_client_with_text("[]")) == []
 
-    with pytest.raises(models.DetectionError):
-        models.detect_food(img, client=_fake_client_with_text("{bad json"))
+@pytest.mark.parametrize(("text", "status", "message"), [
+    ("{bad json", 200, "unreadable"),
+    ("   ", 200, "empty answer"),
+    ("Loading model", 503, "still starting"),
+    ("oops", 500, "error \\(500\\)"),
+])
+def test_bad_answers_become_errors(monkeypatch: pytest.MonkeyPatch, text: str, status: int, message: str) -> None:
+    _answer(monkeypatch, text, status)
+    with pytest.raises(models.DetectionError, match=message):
+        models.detect_food(Image.new("RGB", (300, 300)))
 
-    with pytest.raises(models.DetectionError):
-        models.detect_food(img, client=_fake_client_with_text("   "))
+
+@pytest.mark.parametrize(("error", "message"), [
+    (requests.Timeout(), "too long"),
+    (requests.ConnectionError(), "not running at http://127.0.0.1:8080"),
+])
+def test_an_unreachable_server_is_an_error(monkeypatch: pytest.MonkeyPatch, error: Exception, message: str) -> None:
+    def fail(*args, **kwargs):
+        raise error
 
     monkeypatch.setattr(models, "load_dotenv", lambda: None)
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.delenv("GROQ_API_KEY", raising=False)
-    with pytest.raises(models.DetectionError, match="GEMINI_API_KEY"):
-        models.detect_food(img)
-
-    class ReadTimeout(Exception):
-        pass
-
-    class _TimeoutModels:
-        def generate_content(self, **kwargs):
-            # Confirm image is encoded as compact JPEG before sending.
-            assert kwargs["contents"][0].inline_data.mime_type == "image/jpeg"
-            raise ReadTimeout()
-
-    with pytest.raises(models.DetectionError, match="timed out"):
-        models.detect_food(img, client=SimpleNamespace(models=_TimeoutModels()))
-
-    class _OverloadedError(Exception):
-        code = 503
-
-    class _OverloadedModels:
-        def generate_content(self, **kwargs):
-            raise _OverloadedError("503 UNAVAILABLE. high demand")
-
-    with pytest.raises(models.DetectionError, match="high demand"):
-        models.detect_food(img, client=SimpleNamespace(models=_OverloadedModels()))
+    monkeypatch.delenv("GEMMA_URL", raising=False)
+    monkeypatch.setattr(models.requests, "post", fail)
+    with pytest.raises(models.DetectionError, match=message):
+        models.detect_food(Image.new("RGB", (300, 300)))
 
 
-def test_gemini_model_fallback_chain() -> None:
-    img = Image.new("RGB", (400, 400))
-    calls: list[str] = []
-
-    class _OverloadedError(Exception):
-        code = 503
-
-    class _FallbackModels:
-        def generate_content(self, **kwargs):
-            calls.append(kwargs["model"])
-            if len(calls) == 1:
-                raise _OverloadedError("503 UNAVAILABLE. high demand")
-            return SimpleNamespace(
-                text='[{"label": "Steamed Rice", "box_2d": [50, 50, 500, 500]}]',
-                candidates=[],
-            )
-
-    results = models.detect_food(img, client=SimpleNamespace(models=_FallbackModels()))
-    assert calls == [models.GEMINI_MODELS[0][0], models.GEMINI_MODELS[1][0]]
-    assert results == [{"label": "Steamed Rice", "box_2d": [50, 50, 500, 500]}]
-
-
-def test_groq_fallback_when_gemini_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
-    img = Image.new("RGB", (400, 400))
-    monkeypatch.setattr(models, "load_dotenv", lambda: None)
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.setenv("GROQ_API_KEY", "test-groq-key")
-
-    class _FakeResp:
-        status_code = 200
-        text = ""
-
-        def json(self):
-            return {
-                "choices": [
-                    {
-                        "message": {
-                            "content": '{"items": [{"label": "Dal (Lentils)", "box_2d": [100, 100, 600, 600]}]}'
-                        }
-                    }
-                ]
-            }
-
-    monkeypatch.setattr(models.requests, "post", lambda *args, **kwargs: _FakeResp())
-    results = models.detect_food(img)
-    assert results == [{"label": "Dal (Lentils)", "box_2d": [100, 100, 600, 600]}]
-
-    # Markdown fences and <think> tags around JSON should also parse cleanly.
+def test_parse_accepts_wrapped_json() -> None:
     fenced = '<think>reasoning</think>\n```json\n{"items": [{"label": "Pulao", "box_2d": [50, 50, 400, 400]}]}\n```'
-    assert models._parse_and_validate(fenced, 400, 400) == [
-        {"label": "Pulao", "box_2d": [50, 50, 400, 400]}
-    ]
-
-    class _NotFoundResp:
-        status_code = 404
-        text = '{"error":{"code":"model_not_found"}}'
-
-    monkeypatch.setattr(models.requests, "post", lambda *args, **kwargs: _NotFoundResp())
-    with pytest.raises(models.DetectionError, match="rejected the model"):
-        models.detect_food(img)
+    assert models._parse_and_validate(fenced, 400, 400) == [{"label": "Pulao", "box_2d": [50, 50, 400, 400]}]
 
 
 def test_deduplicated_rows_preserves_order_and_maps_bengali() -> None:
