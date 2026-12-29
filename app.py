@@ -68,6 +68,12 @@ def _inject_custom_styles() -> None:
             color: #0F172A;
           }
 
+          /* Keep the page scrollbar wide and dark enough to see on the white page */
+          [data-testid="stMain"] {
+            scrollbar-width: auto;
+            scrollbar-color: #64748B #E2E8F0;
+          }
+
           .block-container {
             max-width: 960px;
             padding-top: 1.5rem;
