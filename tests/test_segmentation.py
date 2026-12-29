@@ -150,6 +150,7 @@ def test_draw_masks_keeps_the_food_colour_and_skips_specks() -> None:
 
 def _app(monkeypatch: pytest.MonkeyPatch, available: bool, job: Future | None = None) -> AppTest:
     monkeypatch.setattr(segmentation, "is_available", lambda: available)
+    monkeypatch.setattr("photo_check.check_photo", lambda image: None)
     monkeypatch.setattr("models.check_plate", lambda image: "served")
     monkeypatch.setattr("models.detect_food", lambda image: DETECTIONS)
     app = AppTest.from_file(str(Path(__file__).parent.parent / "app.py"), default_timeout=30).run()

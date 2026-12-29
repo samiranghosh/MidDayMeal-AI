@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import streamlit as st
 
 from models import DetectionError, check_plate, detect_food
+from photo_check import check_photo
 from prompts import BENGALI
 from schools import OTHER_SCHOOL_OPTION, SCHOOL_PLACEHOLDER, SCHOOLS
 from scoring import DISH_TARGET, GROUPS, PRESENCE_POINTS, VARIETY_POINTS, build_review_rows, compute_plate_score
@@ -387,8 +388,31 @@ def _render_score_section(detections: list[dict]) -> None:
     )
 
 
-# Plate states that are not scored, with the message shown instead of a score.
+# Photos that are not scored, with the message shown instead of a score.
 NOT_EVALUATED = {
+    "person": (
+        "Not evaluated: a person can be seen in this photo. To protect the privacy of children and "
+        "staff, photos of people are not evaluated. Please take a new photo that shows only the food plate."
+    ),
+    "personal": (
+        "Not evaluated: this photo shows personal information, such as an ID card, a name or a roll list. "
+        "Please move these out of view and take a new photo that shows only the food plate."
+    ),
+    "screen": (
+        "Not evaluated: this looks like a picture of food on a screen or a printed page. Only real plates are "
+        "evaluated. Please photograph the plate itself."
+    ),
+    "blurry": (
+        "Not evaluated: this photo is blurred. Please hold the phone steady, tap the plate to focus, "
+        "and take the photo again."
+    ),
+    "several": (
+        "Not evaluated: more than one plate is in this photo. Please photograph one plate at a time."
+    ),
+    "cropped": (
+        "Not evaluated: part of the plate is outside this photo, so some dishes may be missing. "
+        "Please take a new photo that shows the whole plate."
+    ),
     "eaten": (
         "Not evaluated: this plate looks partly eaten. Only freshly served plates are evaluated. "
         "Please upload a photo taken after serving and before eating."
@@ -478,7 +502,7 @@ def main() -> None:
     st.markdown('<p class="section-label">Upload Food Photo (JPG, JPEG, PNG) *</p>', unsafe_allow_html=True)
     st.markdown(
         '<div class="upload-guide">'
-        "<strong>Photo instructions:</strong> Capture only the food plate from a clear, well-lit, top-down angle with no student faces. "
+        "<strong>Photo instructions:</strong> Capture only the food plate from a clear, well-lit, top-down angle. Show one whole plate, with no faces, ID cards, names or registers in view. "
         "<strong>(Accepted formats: JPG, JPEG, PNG)</strong>"
         "</div>",
         unsafe_allow_html=True,
@@ -538,7 +562,8 @@ def main() -> None:
         _clear_masks()
         with st.spinner("Identifying food items..."):
             try:
-                plate_state = check_plate(processed_image)
+                # The local check comes first, so that photos of people are never sent to the AI service.
+                plate_state = check_photo(processed_image) or check_plate(processed_image)
                 if plate_state in NOT_EVALUATED:
                     st.session_state.pop("detections", None)
                     st.session_state["not_evaluated"] = NOT_EVALUATED[plate_state]
