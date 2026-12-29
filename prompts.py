@@ -124,12 +124,22 @@ MENU: list[dict[str, str]] = [
     },
 ]
 
+# Dishes that the follow-up questions below can add. They are not in MENU, because MENU is part of build_prompt() and
+# each change to that prompt also changed the names of other dishes.
+SALAD_LABEL = "Salad"
+ICE_CREAM_LABEL = "Ice Cream"
+ADDED_DISHES: dict[str, str] = {SALAD_LABEL: "স্যালাড", ICE_CREAM_LABEL: "আইসক্রিম"}
+
+# Other names for a dish on the menu, in lower case.
+SAME_DISH: dict[str, str] = {"chicken jhol": "Chicken Curry"}
+
 # Ordered list of all valid schema labels (21 menu items + fallback).
 LABELS: list[str] = [item["en"] for item in MENU] + [OTHER_LABEL]
 ALLOWED_LABELS: frozenset[str] = frozenset(LABELS)
 
 # Local English -> Bengali lookup table (model never generates Bengali text).
 BENGALI: dict[str, str] = {item["en"]: item["bn"] for item in MENU}
+BENGALI.update(ADDED_DISHES)
 BENGALI[OTHER_LABEL] = OTHER_BENGALI
 
 # Strict JSON Schema that llama-server holds the answer to.
@@ -216,11 +226,6 @@ PLATE_STATE_PROMPT = (
 # a sweet. Describing fried eggs in the menu cues did not change that, and it changed the names of other dishes.
 EGG_LABEL = "Egg (Whole)"
 SWEET_LABEL = "Sweets or Payesh"
-SWEET_CHECK_SCHEMA: dict = {
-    "type": "object",
-    "properties": {"food": {"type": "string", "enum": ["egg", "sweet", "other"]}},
-    "required": ["food"],
-}
 SWEET_CHECK_PROMPT = (
     "This is a close-up from a photo of an Indian school Mid-Day Meal plate. What is the food in the middle?\n"
     "- egg: a boiled egg, plain or fried. Eggs here are often boiled, then deep-fried whole, which gives an oval orange "
@@ -228,6 +233,59 @@ SWEET_CHECK_PROMPT = (
     "- sweet: payesh, kheer or another milk pudding, or an Indian sweet such as rasgulla, sandesh, laddu or gulab jamun.\n"
     "- other: any other food.\n"
     'Return JSON, for example {"food": "sweet"}.\n'
+)
+
+# Asked with a close-up of each dish named "Egg Curry". Gemma named chicken with potato in gravy an egg curry.
+EGG_CURRY_CHECK_PROMPT = (
+    "This is a close-up from a photo of an Indian school Mid-Day Meal plate. What is the main food in the gravy in the "
+    "middle?\n"
+    "- egg: boiled egg, whole or halved. It is smooth and oval, and a cut half shows a round yolk ringed by white.\n"
+    "- chicken: pieces of chicken meat, with an uneven shape, a rough or stringy surface, and often bone or skin.\n"
+    "- other: any other food.\n"
+    "Yellow potato pieces are often in the same gravy. A potato is smooth too, but it is not egg.\n"
+    'Return JSON, for example {"food": "egg"}.\n'
+)
+
+# Asked with a close-up of each dish named "Mixed Seasonal Vegetable Curry". Gemma gave raw sliced vegetables that name.
+VEGETABLE_CHECK_PROMPT = (
+    "This is a close-up from a photo of an Indian school Mid-Day Meal plate. What is the food in the middle?\n"
+    "- salad: raw vegetables, cut in slices or pieces and served fresh, such as cucumber, carrot, onion, tomato or "
+    "radish. The slices look crisp and keep their raw colour, with no gravy, oil or spices cooked into them.\n"
+    "- cooked: vegetables that were cooked, such as a curry, a stir-fry, a mash or fried vegetables.\n"
+    "- other: any other food.\n"
+    'Return JSON, for example {"food": "cooked"}.\n'
+)
+
+# First name of a dish -> (question, possible answers, answer that changes the name, new name).
+SECOND_LOOKS: dict[str, tuple[str, tuple[str, ...], str, str]] = {
+    SWEET_LABEL: (SWEET_CHECK_PROMPT, ("egg", "sweet", "other"), "egg", EGG_LABEL),
+    "Egg Curry": (EGG_CURRY_CHECK_PROMPT, ("egg", "chicken", "other"), "chicken", "Chicken Curry"),
+    "Mixed Seasonal Vegetable Curry": (VEGETABLE_CHECK_PROMPT, ("salad", "cooked", "other"), "salad", SALAD_LABEL),
+}
+
+# Asked for every plate, because the naming prompt leaves closed packs out. Gemma found the ice cream only when it also
+# had to read the print on each pack; asked just for ice cream, it answered that there was none.
+PACK_SCHEMA: dict = {
+    "type": "array",
+    "maxItems": 8,
+    "items": {
+        "type": "object",
+        "properties": {
+            "box_2d": {"type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4},
+            "printed": {"type": "string", "maxLength": 60},
+            "kind": {"type": "string", "enum": ["ice_cream", "other"]},
+        },
+        "required": ["box_2d", "printed", "kind"],
+    },
+}
+PACK_PROMPT = (
+    "List every closed pack, tub, cup or wrapper on or beside the plate in this photo, one entry each.\n"
+    "box_2d: a tight box [ymin, xmin, ymax, xmax] with integers from 0 to 1000.\n"
+    "printed: the words printed on it.\n"
+    "kind: ice_cream for an ice cream tub, cup, bar or cone. Signs are an ice cream brand such as Metro, Keventer, "
+    "Amul, Kwality Wall's, Mother Dairy, Vadilal or Rollick, or a small round tub with a peel-off lid and a flat "
+    "wrapped spoon on it. other for anything else, such as a spice jar, a water cup, biscuits, curd or a sweet.\n"
+    "If there is none, return an empty list.\n"
 )
 
 # Asked only when an egg was named, so that the other plates take no longer.

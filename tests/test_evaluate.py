@@ -18,7 +18,7 @@ def _plate(dishes: str, labels: list[str]) -> dict:
 
 
 def test_mapping_only_uses_agreed_or_out_of_scope_names() -> None:
-    assert len(AGREED) == 21
+    assert len(AGREED) == 23
     assert set(CODES.values()) <= set(AGREED)
     assert {name for _, name in ALIASES} <= set(AGREED) | OUT_OF_SCOPE
 

@@ -64,7 +64,7 @@ def test_is_egg(label: str, expected: bool) -> None:
 def test_only_a_clear_egg_replaces_a_sweet(monkeypatch: pytest.MonkeyPatch, answer: str, label: str) -> None:
     named = ('[{"label": "Steamed Rice", "box_2d": [0, 0, 500, 500]},'
              ' {"label": "Sweets or Payesh", "box_2d": [600, 600, 1000, 1000]}]')
-    _replies(monkeypatch, named, answer)
+    _replies(monkeypatch, named, answer, "[]")
     found = models.detect_food(Image.new("RGB", (400, 300)))
     assert [item["label"] for item in found] == ["Steamed Rice", label]
 

@@ -42,7 +42,7 @@ PARAMETER_NAMES: dict[str, str] = {
     "P4": "Extra Items",
 }
 
-# Food group of every item in the closed 21-item menu (keys are the English labels).
+# Food group of every menu item and of prompts.ADDED_DISHES (keys are the English labels).
 MENU_GROUPS: dict[str, str] = {
     "Steamed Rice": "Staple",
     "Pulao": "Staple",
@@ -65,6 +65,8 @@ MENU_GROUPS: dict[str, str] = {
     "Papad": EXTRA_GROUP,
     "Seasonal Fruit (Banana, etc.)": EXTRA_GROUP,
     "Sweets or Payesh": EXTRA_GROUP,
+    "Salad": "Vegetable",
+    "Ice Cream": EXTRA_GROUP,
 }
 
 # The model may name dishes outside the menu (for example "Roti" or "Luchi").
@@ -79,8 +81,8 @@ _KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Protein", ("egg", "fish", "chicken", "mutton", "meat", "prawn", "shrimp", "soya", "soy", "paneer", "chhana", "tofu")),
     ("Pulse", ("dal", "lentil", "rajma", "chickpea", "chhola", "chole", "ghugni", "moong", "masoor", "yellow peas", "white peas", "dried peas", "sambar")),
     ("Staple", ("rice", "pulao", "pulav", "khichdi", "khichuri", "roti", "chapati", "chapatti", "paratha", "puri", "bread", "poha", "upma", "noodle", "cracked wheat")),
-    (EXTRA_GROUP, ("chutney",)),
-    ("Vegetable", ("vegetable", "veg", "sabzi", "potato", "aloo", "brinjal", "gourd", "pumpkin", "cabbage", "cauliflower", "beans", "carrot", "tomato", "saag", "greens", "spinach", "bhaji", "peas", "curry")),
+    (EXTRA_GROUP, ("chutney", "fruit salad", "ice cream")),
+    ("Vegetable", ("vegetable", "veg", "salad", "sabzi", "potato", "aloo", "brinjal", "gourd", "pumpkin", "cabbage", "cauliflower", "beans", "carrot", "tomato", "saag", "greens", "spinach", "bhaji", "peas", "curry")),
 )
 
 
