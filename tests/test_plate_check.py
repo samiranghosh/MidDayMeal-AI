@@ -18,20 +18,22 @@ from prompts import PLATE_STATES
 DISHES = [{"label": "Steamed Rice", "box_2d": [0, 0, 1000, 500]}]
 
 
-def _client(text: str) -> SimpleNamespace:
-    reply = SimpleNamespace(text=text, candidates=[])
-    return SimpleNamespace(models=SimpleNamespace(generate_content=lambda **_: reply))
+def _check(monkeypatch: pytest.MonkeyPatch, text: str) -> str:
+    reply = SimpleNamespace(status_code=200, json=lambda: {"choices": [{"message": {"content": text}}]})
+    monkeypatch.setattr(models, "load_dotenv", lambda: None)
+    monkeypatch.setattr(models.requests, "post", lambda *args, **kwargs: reply)
+    return models.check_plate(Image.new("RGB", (50, 50)))
 
 
 @pytest.mark.parametrize("state", PLATE_STATES)
-def test_check_plate_returns_the_state(state: str) -> None:
-    assert models.check_plate(Image.new("RGB", (50, 50)), client=_client(f'{{"state": "{state}"}}')) == state
+def test_check_plate_returns_the_state(monkeypatch: pytest.MonkeyPatch, state: str) -> None:
+    assert _check(monkeypatch, f'{{"state": "{state}"}}') == state
 
 
 @pytest.mark.parametrize("text", ['{"state": "tasty"}', '["served"]', "{}", "not json"])
-def test_an_unclear_answer_is_an_error_not_a_pass(text: str) -> None:
+def test_an_unclear_answer_is_an_error_not_a_pass(monkeypatch: pytest.MonkeyPatch, text: str) -> None:
     with pytest.raises(models.DetectionError):
-        models.check_plate(Image.new("RGB", (50, 50)), client=_client(text))
+        _check(monkeypatch, text)
 
 
 @pytest.mark.parametrize(
@@ -42,8 +44,10 @@ def test_an_unclear_answer_is_an_error_not_a_pass(text: str) -> None:
         ('{"cut_edges": ["left"], "state": "several"}', "several"),
     ],
 )
-def test_a_served_plate_cut_by_the_photo_edge_is_cropped(answer: str, expected: str) -> None:
-    assert models.check_plate(Image.new("RGB", (50, 50)), client=_client(answer)) == expected
+def test_a_served_plate_cut_by_the_photo_edge_is_cropped(
+    monkeypatch: pytest.MonkeyPatch, answer: str, expected: str
+) -> None:
+    assert _check(monkeypatch, answer) == expected
 
 
 def _png(color: str) -> bytes:
@@ -98,15 +102,15 @@ def test_a_new_photo_clears_the_message_and_can_be_scored(monkeypatch: pytest.Mo
 
 def test_a_failed_check_shows_the_error_and_does_not_score(monkeypatch: pytest.MonkeyPatch) -> None:
     def fail(image: Image.Image) -> str:
-        raise models.DetectionError("Gemini is busy")
+        raise models.DetectionError("Gemma is not running")
 
     app, named = _start(monkeypatch, fail)
-    assert "Gemini is busy" in app.error[0].value
+    assert "Gemma is not running" in app.error[0].value
     assert not named and not _scored(app)
 
 
 @pytest.mark.parametrize("state", ["person", "blurry"])
-def test_a_photo_stopped_locally_is_never_sent_out(monkeypatch: pytest.MonkeyPatch, state: str) -> None:
+def test_a_photo_stopped_locally_never_reaches_gemma(monkeypatch: pytest.MonkeyPatch, state: str) -> None:
     sent: list[int] = []
     app, named = _start(monkeypatch, lambda image: sent.append(1) or "served", local=lambda image: state)
     assert not app.exception and app.warning

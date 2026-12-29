@@ -1,6 +1,6 @@
-"""Photo checks that run on the app's own computer, before a photo is sent to any AI service.
+"""Photo checks that run on the app's own computer, before Gemma sees a photo.
 
-They catch blurred photos and photos with a person in them, so that those never leave the computer.
+They catch blurred photos and photos with a person in them.
 """
 
 from __future__ import annotations
