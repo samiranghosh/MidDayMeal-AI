@@ -18,7 +18,10 @@ import requests
 from dotenv import load_dotenv
 from PIL import Image
 
-from prompts import PLATE_STATE_PROMPT, PLATE_STATE_SCHEMA, PLATE_STATES, RESPONSE_SCHEMA, build_prompt
+from prompts import (
+    EGG_COUNT_PROMPT, EGG_COUNT_SCHEMA, EGG_LABEL, PLATE_STATE_PROMPT, PLATE_STATE_SCHEMA, PLATE_STATES, RESPONSE_SCHEMA,
+    SWEET_CHECK_PROMPT, SWEET_CHECK_SCHEMA, SWEET_LABEL, build_prompt,
+)
 from utils import to_pixels
 
 logger = logging.getLogger(__name__)
@@ -31,6 +34,7 @@ DEFAULT_GEMMA_URL = "http://127.0.0.1:8080"
 
 MAX_DETECTIONS = 25
 MAX_ANSWER_TOKENS = 900
+CLOSE_UP_SIDE = 448
 # Without a GPU one answer took up to about 100 seconds.
 REQUEST_TIMEOUT_SECONDS = 300
 
@@ -112,6 +116,36 @@ def _parse_plate_state(raw_text: str) -> str:
     if state == "served" and payload.get("cut_edges"):
         return "cropped"
     return state
+
+
+def _parse_egg_count(raw_text: str) -> float:
+    """Add up the egg pieces in the model's JSON. Each half counts as 0.5, so two halves are one egg."""
+    try:
+        payload = json.loads(_strip_json_wrappers(raw_text))
+    except json.JSONDecodeError:
+        payload = None
+    pieces = payload.get("pieces") if isinstance(payload, dict) else None
+    if not isinstance(pieces, list) or any(piece not in ("whole", "half") for piece in pieces):
+        raise DetectionError("Received an unreadable response from the AI service. Please try again.")
+    return pieces.count("whole") + 0.5 * pieces.count("half")
+
+
+def _parse_is_egg(raw_text: str) -> bool:
+    """Return True only when the model's JSON clearly says egg."""
+    try:
+        payload = json.loads(_strip_json_wrappers(raw_text))
+    except json.JSONDecodeError:
+        return False
+    return isinstance(payload, dict) and payload.get("food") == "egg"
+
+
+def _close_up(image: Image.Image, box_2d: list[int]) -> Image.Image:
+    """Cut one dish out of the photo with a quarter of its size around it."""
+    x1, y1, x2, y2 = to_pixels(box_2d, *image.size)
+    pad_x, pad_y = (x2 - x1) // 4, (y2 - y1) // 4
+    crop = image.crop((max(0, x1 - pad_x), max(0, y1 - pad_y), min(image.width, x2 + pad_x), min(image.height, y2 + pad_y)))
+    crop.thumbnail((CLOSE_UP_SIDE, CLOSE_UP_SIDE))
+    return crop
 
 
 def _encode_jpeg_bytes(image: Image.Image) -> bytes:
@@ -198,13 +232,19 @@ def detect_food(image: Image.Image) -> list[dict[str, Any]]:
     Raises:
         DetectionError: When Gemma cannot be reached or its answer cannot be read.
     """
-    return _ask_gemma(
+    detections = _ask_gemma(
         image,
         "Food detection",
         build_prompt(),
         RESPONSE_SCHEMA,
         lambda raw_text: _parse_and_validate(raw_text, *image.size),
     )
+    for item in detections:
+        if item["label"] == SWEET_LABEL and _ask_gemma(
+            _close_up(image, item["box_2d"]), "Sweet check", SWEET_CHECK_PROMPT, SWEET_CHECK_SCHEMA, _parse_is_egg
+        ):
+            item["label"] = EGG_LABEL
+    return detections
 
 
 def check_plate(image: Image.Image) -> str:
@@ -213,3 +253,8 @@ def check_plate(image: Image.Image) -> str:
     Raises DetectionError when Gemma cannot answer, so that an unchecked plate is never scored.
     """
     return _ask_gemma(image, "Plate check", PLATE_STATE_PROMPT, PLATE_STATE_SCHEMA, _parse_plate_state)
+
+
+def count_eggs(image: Image.Image) -> float:
+    """Return how many eggs are on the plate, in steps of 0.5. 0 means that none could be counted."""
+    return _ask_gemma(image, "Egg count", EGG_COUNT_PROMPT, EGG_COUNT_SCHEMA, _parse_egg_count)

@@ -122,6 +122,7 @@ Open <http://localhost:8501>. To stop, press Ctrl+C in each window.
 1. Choose the school, or **Other** to type a name.
 2. Upload a JPG or PNG photo of one whole, freshly served plate, taken from above in good light.
 3. Click **Analyze Food Plate**. On the test laptop this takes about 18 seconds with outlines, and about 40 for the first photo.
+   A plate with egg, or with a dish named as a sweet, takes a few seconds more.
 4. Check the dishes. Correct a food group or untick a wrong item, and the score updates.
 
 ### Photos the app declines
@@ -134,10 +135,16 @@ These get a "Not evaluated" message instead of a score:
 | An ID card, name, roll list or other personal information | Privacy | Gemma |
 | Food on a screen or printed page | Only real plates count | Gemma |
 | Blur | Dishes cannot be told apart | Sharpness check, then Gemma |
+| Cooking pots or serving buckets | Only served plates are scored | Gemma |
 | More than one plate | One plate is scored at a time | Gemma |
 | Only part of the plate | Dishes may be missing | Gemma |
 | A partly eaten plate | Only freshly served plates are scored | Gemma |
 | No food | Nothing to score | Gemma |
+
+### How eggs are counted
+
+- Half an egg shows as 1/2 egg, a whole egg as 1 egg, and two halves as 1 egg. Three halves are 1 1/2 eggs.
+- The number of eggs does not change the score.
 
 ### How the score works
 

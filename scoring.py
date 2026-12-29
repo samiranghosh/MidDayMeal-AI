@@ -17,6 +17,7 @@ portion, weight, calories or protein adequacy, and it does not check food safety
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from ahp import compute_weights
@@ -81,6 +82,18 @@ _KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     (EXTRA_GROUP, ("chutney",)),
     ("Vegetable", ("vegetable", "veg", "sabzi", "potato", "aloo", "brinjal", "gourd", "pumpkin", "cabbage", "cauliflower", "beans", "carrot", "tomato", "saag", "greens", "spinach", "bhaji", "peas", "curry")),
 )
+
+
+def is_egg(label: str) -> bool:
+    """Return True for a dish with egg in it, but not for eggplant or "veggie"."""
+    return re.search(r"\beggs?\b", label, re.IGNORECASE) is not None
+
+
+def format_eggs(count: float) -> str:
+    """Write an egg count in halves: 0.5 -> "1/2 egg", 1 -> "1 egg", 1.5 -> "1 1/2 eggs"."""
+    whole, half = int(count), count % 1 == 0.5
+    number = " ".join(part for part in (str(whole) if whole else "", "1/2" if half else "") if part)
+    return f"{number} egg" + ("s" if count > 1 else "")
 
 
 def classify_label(label: str) -> str:
