@@ -18,8 +18,9 @@ outside service and needs no Gemini or Groq key.
    llama-server -m gemma-4-26B-A4B-it-UD-Q3_K_M.gguf --mmproj mmproj-F16.gguf --host 127.0.0.1 --port 8080 -c 4096 -np 1 --jinja --reasoning-budget 0 --cache-ram 0
    ```
 
-   If the model does not fit in GPU memory, add `--n-cpu-moe N` to keep part of it in normal memory. A higher `N`
-   uses less GPU memory.
+   On an 8 GB GPU that also runs SAM 3, add `-ngl 99 --n-cpu-moe 30`. That keeps most of the model in normal memory.
+   On a laptop with an RTX 4060 and 31 GB of memory, lower values such as 26 ran out of memory and were slower.
+   Close large programs first: with both models loaded, only about 2 GB of memory was left there.
 
 If Gemma runs on another machine, set `GEMMA_URL` in `.env`, for example `GEMMA_URL=http://10.0.0.5:8080`. The server
 has no password, so allow only the app's machine to reach it.
@@ -36,4 +37,5 @@ Dish outlines also need `requirements-sam3.txt` and `HF_TOKEN` in `.env`, to dow
 ## Accuracy
 
 `results/gemma/report.md` has the result on 48 synthetic plates, and `results/baseline` has the earlier Gemini results.
-To measure again, start Gemma and run `python evaluate.py --data <folder> --fresh`.
+A run on that laptop got
+44 of 48 plates fully right, against 42 in the saved report. To measure again, start Gemma and run `python evaluate.py --data <folder> --fresh`.
