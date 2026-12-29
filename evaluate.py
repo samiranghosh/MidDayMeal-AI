@@ -92,7 +92,7 @@ def ratio(top: int, bottom: int) -> float | None:
 def score(plates: dict[str, Any]) -> dict[str, Any]:
     """Compare distinct dishes per plate. Boxes are not scored: ImageList has no reference boxes.
 
-    Precision and recall cover the 21 agreed dishes. An out-of-scope food (e.g. luchi) is listed
+    Precision and recall cover the agreed dishes. An out-of-scope food (e.g. luchi) is listed
     apart: naming it correctly is neither a hit nor an error, any other wrong name is an error.
     """
     tp, fp, fn = Counter(), Counter(), Counter()
@@ -169,7 +169,7 @@ def render(saved: dict[str, Any], result: dict[str, Any]) -> str:
         f"- Model: {', '.join(f'{m} ({c} plates)' for m, c in answered.items())}",
         f"- Started: {saved['started']}; prompt SHA-256 `{saved['prompt_sha256'][:12]}`",
         "- One answer per plate. A new run can differ.",
-        "- Dish names follow the agreed 21-dish list; see `dish_mapping.py`.", "",
+        "- Dish names follow the agreed dish list; see `dish_mapping.py`.", "",
         "## Overall", "",
         *table(["Measure", "Result"], [
             ["Precision (dishes reported that are on the plate)", f"{pct(result['precision'])} ({result['tp']}/{result['tp'] + result['fp']})"],

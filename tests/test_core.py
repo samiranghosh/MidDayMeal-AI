@@ -125,8 +125,9 @@ def test_photos_go_only_to_the_gemma_server(monkeypatch: pytest.MonkeyPatch) -> 
     assert models.detect_food(img) == []
     monkeypatch.setenv("GEMMA_URL", "http://10.0.0.5:9000/")
     models.detect_food(img)
+    # Each photo is sent twice: to name the dishes, then to look for packed ice cream.
     assert [s["url"] for s in sent] == [
-        "http://127.0.0.1:8080/v1/chat/completions", "http://10.0.0.5:9000/v1/chat/completions"]
+        *["http://127.0.0.1:8080/v1/chat/completions"] * 2, *["http://10.0.0.5:9000/v1/chat/completions"] * 2]
     assert "left-over-key" not in str(sent)
     photo, prompt = sent[0]["json"]["messages"][0]["content"]
     assert photo["image_url"]["url"].startswith("data:image/jpeg;base64,")

@@ -19,8 +19,8 @@ from dotenv import load_dotenv
 from PIL import Image
 
 from prompts import (
-    EGG_COUNT_PROMPT, EGG_COUNT_SCHEMA, EGG_LABEL, PLATE_STATE_PROMPT, PLATE_STATE_SCHEMA, PLATE_STATES, RESPONSE_SCHEMA,
-    SWEET_CHECK_PROMPT, SWEET_CHECK_SCHEMA, SWEET_LABEL, build_prompt,
+    EGG_COUNT_PROMPT, EGG_COUNT_SCHEMA, ICE_CREAM_LABEL, PACK_PROMPT, PACK_SCHEMA, PLATE_STATE_PROMPT,
+    PLATE_STATE_SCHEMA, PLATE_STATES, RESPONSE_SCHEMA, SAME_DISH, SECOND_LOOKS, build_prompt,
 )
 from utils import to_pixels
 
@@ -82,7 +82,7 @@ def _parse_and_validate(raw_text: str, width: int, height: int) -> list[dict[str
             continue
         # Preserve specific food names for dishes outside the 21-item menu
         # rather than collapsing them to "Other Food Item".
-        label = raw_label
+        label = SAME_DISH.get(raw_label.lower(), raw_label)
 
         box_2d = item.get("box_2d")
         if to_pixels(box_2d, width, height) is None:
@@ -130,13 +130,26 @@ def _parse_egg_count(raw_text: str) -> float:
     return pieces.count("whole") + 0.5 * pieces.count("half")
 
 
-def _parse_is_egg(raw_text: str) -> bool:
-    """Return True only when the model's JSON clearly says egg."""
+def _parse_food(raw_text: str) -> str | None:
+    """Return the food named in a second look, or None when the answer is unclear."""
     try:
         payload = json.loads(_strip_json_wrappers(raw_text))
     except json.JSONDecodeError:
-        return False
-    return isinstance(payload, dict) and payload.get("food") == "egg"
+        return None
+    return payload.get("food") if isinstance(payload, dict) else None
+
+
+def _parse_ice_creams(raw_text: str) -> list[dict[str, Any]]:
+    """Return a detection for each pack of ice cream. An unclear answer adds nothing."""
+    try:
+        packs = json.loads(_strip_json_wrappers(raw_text))
+    except json.JSONDecodeError:
+        return []
+    return [
+        {"label": ICE_CREAM_LABEL, "box_2d": pack["box_2d"]}
+        for pack in (packs if isinstance(packs, list) else [])
+        if isinstance(pack, dict) and pack.get("kind") == "ice_cream" and to_pixels(pack.get("box_2d"), 1000, 1000)
+    ]
 
 
 def _close_up(image: Image.Image, box_2d: list[int]) -> Image.Image:
@@ -240,10 +253,14 @@ def detect_food(image: Image.Image) -> list[dict[str, Any]]:
         lambda raw_text: _parse_and_validate(raw_text, *image.size),
     )
     for item in detections:
-        if item["label"] == SWEET_LABEL and _ask_gemma(
-            _close_up(image, item["box_2d"]), "Sweet check", SWEET_CHECK_PROMPT, SWEET_CHECK_SCHEMA, _parse_is_egg
-        ):
-            item["label"] = EGG_LABEL
+        if item["label"] not in SECOND_LOOKS:
+            continue
+        question, answers, changes_name, new_label = SECOND_LOOKS[item["label"]]
+        schema = {"type": "object", "properties": {"food": {"type": "string", "enum": list(answers)}}, "required": ["food"]}
+        if _ask_gemma(_close_up(image, item["box_2d"]), "Second look", question, schema, _parse_food) == changes_name:
+            item["label"] = new_label
+    if not any("ice cream" in item["label"].lower() for item in detections):
+        detections += _ask_gemma(image, "Pack check", PACK_PROMPT, PACK_SCHEMA, _parse_ice_creams)
     return detections
 
 

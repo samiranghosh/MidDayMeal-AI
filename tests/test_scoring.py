@@ -35,7 +35,7 @@ def _scores(result: dict) -> dict[str, float | None]:
 
 
 def test_menu_groups_match_the_menu_exactly() -> None:
-    assert set(scoring.MENU_GROUPS) == {item["en"] for item in prompts.MENU}
+    assert set(scoring.MENU_GROUPS) == {item["en"] for item in prompts.MENU} | set(prompts.ADDED_DISHES)
     assert set(scoring.MENU_GROUPS.values()) <= set(scoring.GROUPS)
 
 
@@ -45,6 +45,8 @@ def test_freeform_labels_are_classified() -> None:
     assert scoring.classify_label("Roti") == "Staple"
     assert scoring.classify_label("Fried Brinjal") == "Vegetable"
     assert scoring.classify_label("Moong Dal") == "Pulse"
+    assert scoring.classify_label("Cucumber Salad") == "Vegetable"
+    assert scoring.classify_label("Fruit Salad") == scoring.EXTRA_GROUP
     assert scoring.classify_label("Suji Halwa") == scoring.EXTRA_GROUP
 
 

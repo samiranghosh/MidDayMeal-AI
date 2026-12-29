@@ -1,7 +1,8 @@
-"""Map ImageList.xlsx dish names and model labels onto the agreed 21-dish list.
+"""Map ImageList.xlsx dish names and model labels onto the agreed dish list.
 
 The list (the app's 19 labels plus Fish Curry and Chicken Curry) and the ImageList mapping
 were agreed by SamG on 2026-12-28: https://claude.ai/artifact/8L41fnNFBNJGFNZryRs3MP
+Salad and Ice Cream were added on 2026-12-29 after a real plate had both.
 
 ALIASES is not part of that agreement. It decides which free-text names from the model count
 as an agreed dish. After changing it, run `python evaluate.py --rescore` (no API calls).
@@ -11,9 +12,9 @@ from __future__ import annotations
 
 import re
 
-from prompts import MENU
+from prompts import ADDED_DISHES, MENU
 
-AGREED: tuple[str, ...] = tuple(dict.fromkeys([*(item["en"] for item in MENU), "Fish Curry", "Chicken Curry"]))
+AGREED: tuple[str, ...] = tuple(dict.fromkeys([*(item["en"] for item in MENU), "Fish Curry", "Chicken Curry", *ADDED_DISHES]))
 
 # Code in ImageList.xlsx -> agreed name.
 CODES: dict[str, str] = {
@@ -57,6 +58,8 @@ ALIASES: tuple[tuple[str, str], ...] = (
     (r"papadu?m", "Papad"),
     (r".*\bpaneer\b.*", "Paneer or Chhana Curry"),
     (r"khichuri", "Khichdi"),
+    (r"(?!.*fruit).*\bsalad", "Salad"),
+    (r".*\bice cream\b.*", "Ice Cream"),
     (r"pol[ao]o|pulav|pilaf", "Pulao"),
     (r".*\bsoya?\b.*", "Soyabean Curry"),
     (r"bananas?", "Seasonal Fruit (Banana, etc.)"),
