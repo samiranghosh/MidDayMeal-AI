@@ -10,11 +10,13 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import streamlit as st
 
-from models import DetectionError, check_plate, detect_food
+from models import DetectionError, check_plate, count_eggs, detect_food
 from photo_check import check_photo
 from prompts import BENGALI
 from schools import OTHER_SCHOOL_OPTION, SCHOOL_PLACEHOLDER, SCHOOLS
-from scoring import DISH_TARGET, GROUPS, PRESENCE_POINTS, VARIETY_POINTS, build_review_rows, compute_plate_score
+from scoring import (
+    DISH_TARGET, GROUPS, PRESENCE_POINTS, VARIETY_POINTS, build_review_rows, compute_plate_score, format_eggs, is_egg,
+)
 from segmentation import SegmentationError, is_available, segment_dishes
 from utils import InvalidImageError, draw_boxes, draw_masks, load_image
 
@@ -295,6 +297,23 @@ def _render_food_table(rows: list[dict[str, str]]) -> str:
     )
 
 
+def _count_eggs(image) -> float:
+    """Count the eggs. A failed count must not lose the dish names, so it is shown as not counted."""
+    try:
+        return count_eggs(image)
+    except DetectionError:
+        return 0.0
+
+
+def _render_egg_count(eggs: float) -> None:
+    """Say how many eggs were counted. The count is recorded for information and does not change the score."""
+    if eggs:
+        st.markdown(f"**Eggs on the plate:** {format_eggs(eggs)}")
+        st.caption("Two halves count as one egg. The number of eggs does not change the score.")
+    else:
+        st.markdown("**Eggs on the plate:** could not be counted")
+
+
 def _render_breakdown_table(params: list[dict]) -> str:
     """Per-parameter table: what was found, weight, 0-100 score and weighted points."""
     def cell(value, fmt):
@@ -411,6 +430,10 @@ NOT_EVALUATED = {
     "blurry": (
         "Not evaluated: this photo is blurred. Please hold the phone steady, tap the plate to focus, "
         "and take the photo again."
+    ),
+    "pots": (
+        "Not evaluated: this photo shows cooking pots, not a plate. Only served plates are evaluated. "
+        "Please photograph one plate with the food served on it."
     ),
     "several": (
         "Not evaluated: more than one plate is in this photo. Please photograph one plate at a time."
@@ -574,7 +597,10 @@ def main() -> None:
                     st.session_state.pop("detections", None)
                     st.session_state["not_evaluated"] = NOT_EVALUATED[plate_state]
                 else:
-                    st.session_state["detections"] = detect_food(processed_image)
+                    found = detect_food(processed_image)
+                    has_egg = any(is_egg(item["label"]) for item in found)
+                    st.session_state["egg_count"] = _count_eggs(processed_image) if has_egg else None
+                    st.session_state["detections"] = found
                     st.session_state["analysis_id"] = st.session_state.get("analysis_id", 0) + 1
             except DetectionError as exc:
                 st.session_state.pop("detections", None)
@@ -629,6 +655,8 @@ def main() -> None:
             unsafe_allow_html=True,
         )
         st.markdown(_render_food_table(rows), unsafe_allow_html=True)
+        if st.session_state.get("egg_count") is not None:
+            _render_egg_count(st.session_state["egg_count"])
 
     _render_score_section(detections)
 

@@ -80,6 +80,7 @@ def _scored(app: AppTest) -> bool:
     ("screen", "on a screen or a printed page"),
     ("blurry", "blurred"),
     ("several", "more than one plate"),
+    ("pots", "cooking pots, not a plate"),
     ("cropped", "outside this photo"),
 ])
 def test_app_declines_and_does_not_score(monkeypatch: pytest.MonkeyPatch, state: str, words: str) -> None:

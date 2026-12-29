@@ -163,7 +163,7 @@ RESPONSE_SCHEMA: dict = {
 
 # Asked before the dishes are named, so that build_prompt() and its measured accuracy stay unchanged.
 PLATE_STATES: tuple[str, ...] = (
-    "person", "personal", "screen", "blurry", "several", "empty", "cropped", "eaten", "served",
+    "person", "personal", "screen", "pots", "blurry", "several", "empty", "cropped", "eaten", "served",
 )
 PLATE_STATE_SCHEMA: dict = {
     "type": "object",
@@ -192,6 +192,10 @@ PLATE_STATE_PROMPT = (
     "- screen: the food is not real food in front of the camera, but a picture of food on a phone, a computer screen, "
     "or a printed page or poster. Signs are a straight frame, black bars or a page margin around the picture, with "
     "another table or floor outside it.\n"
+    "- pots: the food is in the vessels it was cooked or carried in, and no meal plate is served. Examples are cooking "
+    "pots, a wok, buckets with handles, or large bowls with a ladle that hold enough for many people, also when dishes "
+    "of papad or chutney stand beside them. A single person's meal, with rice and small portions together on one plate, "
+    "tray or wide steel bowl, is not pots.\n"
     "- blurry: the plate is so blurred or out of focus that the dishes have no clear edges.\n"
     "- several: more than one meal plate is in the photo. Small bowls, cups and a side dish that belong to one "
     "plate are not extra plates.\n"
@@ -205,6 +209,49 @@ PLATE_STATE_PROMPT = (
     "still served.\n"
     "If you are unsure between served and eaten, or between served and cropped, answer served.\n"
     'Return JSON, for example {"cut_edges": [], "state": "served"}.\n'
+)
+
+
+# Asked with a close-up of each dish named "Sweets or Payesh". On the whole photo, Gemma called a deep-fried boiled egg
+# a sweet. Describing fried eggs in the menu cues did not change that, and it changed the names of other dishes.
+EGG_LABEL = "Egg (Whole)"
+SWEET_LABEL = "Sweets or Payesh"
+SWEET_CHECK_SCHEMA: dict = {
+    "type": "object",
+    "properties": {"food": {"type": "string", "enum": ["egg", "sweet", "other"]}},
+    "required": ["food"],
+}
+SWEET_CHECK_PROMPT = (
+    "This is a close-up from a photo of an Indian school Mid-Day Meal plate. What is the food in the middle?\n"
+    "- egg: a boiled egg, plain or fried. Eggs here are often boiled, then deep-fried whole, which gives an oval orange "
+    "or brown ball with a rough, crisp skin that can look like a fritter or a potato ball.\n"
+    "- sweet: payesh, kheer or another milk pudding, or an Indian sweet such as rasgulla, sandesh, laddu or gulab jamun.\n"
+    "- other: any other food.\n"
+    'Return JSON, for example {"food": "sweet"}.\n'
+)
+
+# Asked only when an egg was named, so that the other plates take no longer.
+MAX_EGG_PIECES = 12
+EGG_COUNT_SCHEMA: dict = {
+    "type": "object",
+    "properties": {
+        "pieces": {
+            "type": "array",
+            "items": {"type": "string", "enum": ["whole", "half"]},
+            "maxItems": MAX_EGG_PIECES,
+        },
+    },
+    "required": ["pieces"],
+}
+EGG_COUNT_PROMPT = (
+    "This photograph shows one Indian school Mid-Day Meal plate with egg on it, plain, fried or in curry.\n"
+    "List every separate piece of egg you can see, one entry per piece:\n"
+    "- half: an egg cut in two, lying as one half. Its flat cut side shows the yolk ringed by white.\n"
+    "- whole: an uncut egg, rounded all over, with no cut side in view. It may be white, fried brown or covered in "
+    "gravy, and a part may be hidden under gravy or rice.\n"
+    "List two halves as two entries, even when they come from the same egg. Do not guess at a half that is not in the "
+    "photo. Potatoes, paneer and sweets are not egg.\n"
+    'Return JSON, for example {"pieces": ["half"]}.\n'
 )
 
 
